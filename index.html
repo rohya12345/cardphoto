@@ -14,6 +14,7 @@
   #app { display:flex; flex-direction:column; height:100vh; height:100dvh; max-width:640px; margin:0 auto; }
   .hide { display:none !important; }
   button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  button:active { opacity:.82; }
   button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
   input[type=text], input[type=password] { width:100%; padding:10px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:transparent; color:inherit; margin-top:4px; }
   .muted { color:var(--muted); font-size:13px; }
@@ -40,12 +41,12 @@
   #zoomChips button.on { background:var(--acc); border-color:#fff; }
   #toast { position:absolute; left:10px; right:10px; top:10px; z-index:6; background:rgba(0,0,0,.82); color:#fff; padding:8px 12px; border-radius:10px; font-size:13px; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s; }
   #toast.on { opacity:1; }
-  #sendLine { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:3px 12px; font-size:13px; color:var(--muted); min-height:26px; }
+  #sendLine { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:3px 12px; font-size:13px; color:var(--muted); min-height:28px; }
   #sendLine button { padding:4px 10px; font-size:13px; }
   #ctrl { flex:none; display:flex; align-items:center; justify-content:space-around; padding:8px 10px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); background:var(--bg); }
   .shutter { width:84px; height:84px; border-radius:50%; border:6px solid var(--acc); background:#fff; padding:0; font-size:0; box-shadow:0 0 0 3px var(--bg) inset; }
   .shutter:active { transform:scale(.94); }
-  .slot { width:84px; border:2px dashed var(--line); border-radius:12px; padding:4px; text-align:center; background:var(--card); }
+  .slot { width:84px; border:2px dashed var(--line); border-radius:12px; padding:4px; text-align:center; background:var(--card); cursor:pointer; }
   .slot.done { border-color:var(--ok); border-style:solid; } .slot.fail { border-color:var(--err); border-style:solid; }
   .slot .t { font-weight:700; font-size:12px; }
   .slot .thumb { height:46px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:11px; overflow:hidden; border-radius:6px; background:rgba(127,127,127,.12); margin:3px 0; }
@@ -65,6 +66,7 @@
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chips button { padding:7px 13px; font-size:14px; border-radius:16px; }
   .chips button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .chips.tight button { padding:6px 11px; font-size:13px; }
   .zoomrow { display:flex; align-items:center; gap:8px; }
   .zoomrow input[type=range] { flex:1; accent-color:var(--acc); height:28px; }
   .zoomrow .zb { width:40px; height:40px; border-radius:50%; padding:0; font-size:20px; }
@@ -72,7 +74,28 @@
   .alt { display:flex; gap:8px; } .alt button { flex:1; }
   label.chk { display:flex; align-items:center; gap:8px; font-size:14px; margin-top:10px; }
   input[type=file] { display:none; }
-  .slot { cursor:pointer; }
+  /* sliders inside settings */
+  .qrow { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .qrow input[type=range] { flex:1; accent-color:var(--acc); height:28px; }
+  .qrow .v { min-width:42px; text-align:right; font-weight:700; font-size:13px; }
+  .qrow .lbl { width:84px; font-size:13px; color:var(--muted); }
+  /* progress + queue */
+  .bar { height:5px; border-radius:3px; background:rgba(127,127,127,.25); overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:var(--acc); transition:width .18s linear; }
+  .queue { margin-top:6px; max-height:34vh; overflow:auto; }
+  .qitem { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--line); font-size:12px; }
+  .qitem:first-child { border-top:0; }
+  .qitem .qthumb { width:34px; height:34px; flex:none; border-radius:6px; overflow:hidden; background:rgba(127,127,127,.12); }
+  .qitem .qthumb img { width:100%; height:100%; object-fit:cover; }
+  .qitem .qmain { flex:1; min-width:0; }
+  .qitem .qn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .qitem .qs { color:var(--muted); }
+  .qitem button { padding:4px 8px; font-size:12px; flex:none; }
+  .qitem.done .qn { color:var(--ok); }
+  .qitem.fail .qs { color:var(--err); }
+  /* PC receiver */
+  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .thumbs img { width:62px; height:62px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   /* full-screen modals: QR scan, QR show, photo editor */
   .modal { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; background:#000; color:#fff; }
   .modal button { background:#222; color:#fff; border-color:#444; }
@@ -137,8 +160,9 @@
         <div id="camPlaceholder">Camera is off — tap 📷</div>
         <div id="flash"></div>
         <div class="ov hide" id="gridOv"></div>
+        <div class="ov hide" id="levelOv"><i></i></div>
         <div class="ov" id="focusRing"></div>
-        <button class="ov" id="shapeBtn" aria-label="Photo shape">1:1</button>
+        <button class="ov" id="shapeBtn" aria-label="Photo shape">4:3</button>
         <div class="ov tr">
           <button id="btnFlip" aria-label="Switch camera">⟲</button>
           <button id="btnTorch" aria-label="Torch" hidden>🔦</button>
@@ -148,7 +172,8 @@
       </div>
       <div id="toast"></div>
     </div>
-    <div id="sendLine"><span id="sendTxt">Nothing sent yet.</span><button id="btnRetry" class="hide">↻ Retry failed</button></div>
+    <div id="sendLine"><span id="sendTxt">Nothing sent yet.</span><span style="display:flex;gap:6px"><button id="btnQueue">☰ Queue</button><button id="btnRetry" class="hide">↻ Retry failed</button></span></div>
+    <div class="bar" id="upBar" style="margin:0 12px 6px"><i></i></div>
     <div id="ctrl">
       <div class="slot" id="slotLast" title="Tap to edit"><div class="t">Last photo ✎</div><div class="thumb" id="thLast">—</div><div class="st" id="stLast"></div></div>
       <button class="shutter" id="shutter" aria-label="Take photo">●</button>
@@ -161,15 +186,25 @@
   <div id="pcView" class="hide">
     <div class="card">
       <b>Save photos into a PC folder</b>
-      <div class="muted" style="margin-top:4px">Use Chrome or Edge. Choose a folder and keep this tab open. New photos download when Supabase notifies this PC; Sync now is the manual fallback.</div>
+      <div class="muted" style="margin-top:4px">Use Chrome or Edge. Choose a folder and keep this tab open. New photos arrive the moment the phone uploads them (live notification); “Sync now” is the manual fallback.</div>
       <button class="primary" id="btnPick">📁 Choose PC folder</button>
       <div id="folderName" class="muted" style="margin-top:8px">No folder chosen</div>
       <label class="chk"><input type="checkbox" id="delAfter" checked> Delete from Supabase after saving</label>
+      <label class="chk"><input type="checkbox" id="subDate"> Save into a dated sub-folder (2026-12-20)</label>
+      <label class="chk"><input type="checkbox" id="skipExist" checked> Skip names that already exist in the folder</label>
+      <div class="sec">File naming</div>
+      <div class="chips tight" id="nameMode">
+        <button data-n="hq" class="on">Keep original name</button><button data-n="seq">Number 0001.jpg</button><button data-n="time">Date &amp; time</button>
+      </div>
       <button id="btnSync">🔄 Sync now</button>
+      <div class="bar" id="pcBar" style="margin-top:10px"><i></i></div>
+      <div id="pcStatus" class="muted" style="margin-top:6px">Idle.</div>
+      <div class="thumbs" id="pcThumbs"></div>
     </div>
     <div class="card"><div id="log">Ready.</div></div>
   </div>
 </div>
+
 <div id="sheet" class="sheet hide">
   <div class="back"></div>
   <div class="panel">
@@ -179,21 +214,47 @@
     <div class="muted" style="margin-top:6px">Enter the settings once on one device, tap “Show my QR”, then scan it from the other device.</div>
     <div class="sec">Supabase (enter once per device)</div>
     <label class="muted">Project URL</label>
-    <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" value="https://fhtpagfnshficnwkuqpm.supabase.co" autocapitalize="off" autocomplete="off">
+    <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocomplete="off">
     <label class="muted">Anon public key</label>
-    <input type="password" id="sbKey" placeholder="eyJ..." autocomplete="off">
+    <input type="password" id="sbKey" placeholder="eyJ…" autocomplete="off">
     <label class="muted">Bucket name</label>
     <input type="text" id="sbBucket" value="photos" autocapitalize="off">
     <button class="primary" id="btnSaveCfg" style="width:100%;margin-top:10px">Save settings</button>
+    <button id="btnTestCfg" style="width:100%;margin-top:8px">🔌 Test connection</button>
+    <div class="muted" id="testMsg" style="margin-top:6px"></div>
+
     <div class="sec">Photo shape</div>
     <div class="chips" id="ratioChips">
       <button data-r="1:1">1:1</button><button data-r="4:3">4:3</button><button data-r="3:4">3:4</button><button data-r="3:2">3:2</button><button data-r="16:9">16:9</button><button data-r="full">Full</button>
     </div>
-    <div class="sec">Photo size</div>
+
+    <div class="sec">Capture size</div>
     <div class="chips" id="sizeChips">
-      <button data-s="actual">Maximum</button><button data-s="reduced">Reduced</button>
+      <button data-s="actual">Maximum (sensor still)</button><button data-s="reduced">Reduced</button>
     </div>
-    <div class="muted" style="margin-top:6px">Maximum keeps the camera's full still resolution (12 MP or more on most phones) and saves JPEG at quality 98. Reduced is faster and smaller.</div>
+    <div class="muted" id="reSizeRow" style="margin-top:8px">Reduced size — longest side</div>
+    <div class="chips tight" id="reSizeChips" style="margin-top:4px">
+      <button data-p="4096">4096</button><button data-p="3072">3072</button><button data-p="2560">2560</button><button data-p="2048">2048</button><button data-p="1600">1600</button><button data-p="1024">1024</button>
+    </div>
+
+    <div class="sec">Image quality</div>
+    <div class="qrow"><span class="lbl">JPEG quality</span><input type="range" id="capQ" min="60" max="100" step="1" value="98"><span class="v" id="capQv">98</span></div>
+    <div class="qrow"><span class="lbl">Sharpen after resize</span><input type="range" id="capSh" min="0" max="100" step="5" value="0"><span class="v" id="capShv">0</span></div>
+    <label class="chk"><input type="checkbox" id="capHQ" checked> High-quality (progressive) downscaling — slower, cleaner edges</label>
+    <div class="muted" style="margin-top:6px" id="qNote">Maximum sends the camera’s own full-resolution JPEG untouched whenever there is nothing to crop or zoom (no re-compression at all — the best possible quality). Crop, zoom or Reduced re-encodes with the quality above.</div>
+
+    <div class="sec">After the shutter</div>
+    <div class="chips" id="afterChips">
+      <button data-a="edit">Open editor first</button><button data-a="auto">Send immediately</button>
+    </div>
+    <div class="muted" style="margin-top:6px">“Open editor” holds every new photo until you press Send, so you can crop and check it first. “Send immediately” uploads straight away (you can still tap “Last photo” afterwards).</div>
+    <div class="chips tight" id="burstChips" style="margin-top:10px">
+      <button data-b="1">1 shot</button><button data-b="3">3 shots</button><button data-b="5">5 shots</button>
+    </div>
+    <div class="muted" style="margin-top:4px">Burst takes several full-resolution stills and keeps the sharpest one.</div>
+    <label class="chk"><input type="checkbox" id="gridChk"> Show grid</label>
+    <label class="chk"><input type="checkbox" id="levelChk"> Show level (horizon) indicator</label>
+
     <div class="sec">Zoom</div>
     <div class="zoomrow hide" id="zoomRow">
       <button class="zb" id="zOut" aria-label="Zoom out">−</button>
@@ -203,18 +264,35 @@
     </div>
     <div class="muted">Pinch on the camera, or use the 1× 2× 3× buttons on it.</div>
     <div id="camMsg" class="muted" style="margin-top:6px"></div>
+
     <div class="sec">Gold / jewelry capture</div>
     <div class="muted">Focus (you can also tap the preview to focus on a spot)</div>
     <div class="chips" id="focusChips"><button data-f="auto">Auto</button><button data-f="close" id="focusCloseBtn">Close-up (locked)</button></div>
     <div class="muted" style="margin-top:10px">White balance (match your light, so gold stays gold)</div>
     <div class="chips" id="wbChips"><button data-w="auto">Auto</button><button data-w="3200">3200K warm</button><button data-w="4500">4500K</button><button data-w="5500">5500K day</button><button data-w="6500">6500K cool</button></div>
     <div class="rng" style="margin-top:10px"><span>Exposure</span><input type="range" id="evSl" min="-2" max="2" step="0.1" value="0"><span class="v" id="evV">0.0</span></div>
-    <label class="chk"><input type="checkbox" id="burstChk"> Take 3 shots, keep the sharpest</label>
-    <label class="chk"><input type="checkbox" id="gridChk"> Show grid</label>
     <div class="muted" style="margin-top:8px" id="goldCaps"></div>
     <div class="muted" style="margin-top:8px">Tips: no flash, use soft diffused light on a plain grey or white background, set exposure to −0.3 to −0.7 so shiny gold does not burn out, keep the phone steady (tripod or rest it), and stay far enough away to keep focus. Use real camera zoom or move closer, because digital zoom loses detail.</div>
+
+    <div class="sec">Upload</div>
+    <div class="muted">Photos in flight at once</div>
+    <div class="chips tight" id="concChips"><button data-c="1">1</button><button data-c="2">2</button><button data-c="4">4</button></div>
+    <div class="qrow"><span class="lbl">Retries</span><input type="range" id="retrySl" min="0" max="6" step="1" value="3"><span class="v" id="retryV">3</span></div>
+    <div class="qrow"><span class="lbl">Timeout (s)</span><input type="range" id="toSl" min="30" max="300" step="10" value="180"><span class="v" id="toV">180</span></div>
+    <div class="muted" style="margin-top:6px">If the connection drops, retries are spread out (1 s, 3 s, 6 s…) and continue in the background. Very large files are signed in one go; if the server still answers “too large”, the upload is automatically re-tried smaller.</div>
   </div>
 </div>
+
+<div id="qSheet" class="sheet hide">
+  <div class="back"></div>
+  <div class="panel">
+    <div class="sh"><span>Upload queue</span><button id="qClose">✕ Close</button></div>
+    <div class="alt"><button id="qRetry">↻ Retry failed</button><button id="qSendHeld">➤ Send held as-is</button></div>
+    <div class="muted" id="qHint" style="margin-top:6px"></div>
+    <div class="queue" id="qList"></div>
+  </div>
+</div>
+
 <div id="qrScan" class="modal hide">
   <div class="mbar"><button id="qrClose">✕ Close</button><span>Scan setup QR</span><button id="qrFile">🖼 From image</button></div>
   <div id="qrBody"><video id="qrVideo" playsinline muted autoplay></video><div id="qrFrame"></div></div>
@@ -233,14 +311,14 @@
     <div id="cropBox"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i><i data-c="n"></i><i data-c="s"></i><i data-c="w"></i><i data-c="e"></i></div>
   </div></div>
   <div id="edNav" class="hide"><button id="edPrev" aria-label="Previous photo">‹</button><span id="edCount"></span><button id="edNext" aria-label="Next photo">›</button></div>
-  <div id="edTabs"><button data-t="crop" class="on">✂ Crop</button><button data-t="adj">🎨 Adjust</button><button data-t="adv">⚙ Advanced</button></div>
+  <div id="edTabs"><button data-t="crop" class="on">✂ Crop</button><button data-t="adj">🎨 Adjust</button><button data-t="adv">⚙ Output</button></div>
   <div id="edPanel">
     <div id="pCrop">
       <div class="zrow"><span class="lbl">🔍 Zoom</span><button id="edZOut" aria-label="Zoom out">−</button><input type="range" id="edZoom" min="1" max="6" step="0.1" value="1" aria-label="Zoom"><button id="edZIn" aria-label="Zoom in">＋</button><span class="v" id="edZv">1.0×</span><button class="fit" id="edZFit">Fit</button></div>
       <div class="chips" id="edRatios">
-        <button data-r="free" class="on">Free</button><button data-r="orig">Original</button><button data-r="1:1">1:1</button><button data-r="4:3">4:3</button><button data-r="3:4">3:4</button><button data-r="3:2">3:2</button><button data-r="16:9">16:9</button>
+        <button data-r="free" class="on">Free</button><button data-r="orig">Original</button><button data-r="1:1">1:1</button><button data-r="4:3">4:3</button><button data-r="3:4">3:4</button><button data-r="3:2">3:2</button><button data-r="16:9">16:9</button><button data-r="9:16">9:16</button>
       </div>
-      <div class="row"><button id="edRotL">⟲ Rotate</button><button id="edRotR">⟳ Rotate</button><button id="edFlip">⇋ Flip</button><button id="edResetCrop">Reset crop</button><button id="edDel">🗑 Discard photo</button></div>
+      <div class="row"><button id="edRotL">⟲ Rotate</button><button id="edRotR">⟳ Rotate</button><button id="edFlip">⇋ Flip</button><button id="edResetCrop">Reset crop</button><button id="edDel">🗑 Discard</button></div>
       <div class="muted" style="margin-top:8px">Zoom: pinch with two fingers (or mouse wheel), drag the empty area to move around, then drag the crop corners.</div>
     </div>
     <div id="pAdj" class="hide">
@@ -248,17 +326,22 @@
       <div class="rng"><span>Contrast</span><input type="range" id="edC" min="50" max="150" value="100"><span class="v" id="edCv2">100</span></div>
       <div class="rng"><span>Saturation</span><input type="range" id="edS" min="0" max="200" value="100"><span class="v" id="edSv">100</span></div>
       <div class="rng"><span>Sharpen</span><input type="range" id="edSh" min="0" max="100" value="0"><span class="v" id="edShv">0</span></div>
-      <div class="muted">Sharpen is applied when you press Send (not shown in the preview).</div>
+      <div class="rng"><span>Clarity</span><input type="range" id="edCl" min="0" max="60" value="0"><span class="v" id="edClv">0</span></div>
+      <div class="muted">Sharpen and clarity are applied at full resolution when you press Send (the small preview cannot show them accurately).</div>
       <label class="chk"><input type="checkbox" id="edBW"> Black &amp; white</label>
-      <div class="row"><button id="edResetAdj">Reset adjustments</button></div>
+      <div class="row"><button id="edAuto">✨ Auto enhance</button><button id="edAutoGold">🪙 Gold look</button><button id="edResetAdj">Reset</button></div>
+      <div class="muted" id="edAutoNote" style="margin-top:6px"></div>
     </div>
     <div id="pAdv" class="hide">
       <div class="sec" style="margin-top:2px">Output size (longest side)</div>
-      <div class="chips" id="edMax"><button data-m="orig" class="on">Original</button><button data-m="3200">3200</button><button data-m="2400">2400</button><button data-m="1600">1600</button><button data-m="1024">1024</button><button data-m="640">640</button></div>
+      <div class="chips" id="edMax"><button data-m="orig" class="on">Original</button><button data-m="4096">4096</button><button data-m="3200">3200</button><button data-m="2400">2400</button><button data-m="1600">1600</button><button data-m="1024">1024</button><button data-m="640">640</button></div>
+      <div class="sec">File format</div>
+      <div class="chips" id="edFmt"><button data-f="jpg" class="on">JPEG</button><button data-f="webp">WebP</button></div>
       <div class="rng"><span>JPEG quality</span><input type="range" id="edQ" min="50" max="100" value="98"><span class="v" id="edQv">98</span></div>
+      <div class="muted" id="edQNote">Quality 98 with “Original” size and no edits keeps the original file bytes untouched (no re-compression). WebP holds the same detail in a smaller file at equal quality.</div>
       <label class="chk"><input type="checkbox" id="edDl"> Also save a copy on this phone</label>
       <div class="muted" id="edInfo" style="margin-top:8px"></div>
-      <div class="muted" style="margin-top:6px">Edited photos are sent as a new file (name ends with _edit). If the original hasn’t been sent yet, it is replaced. An unedited photo is sent exactly as captured, with no re-compression.</div>
+      <div class="muted" style="margin-top:6px">Edited photos are sent as a new file (name ends with _edit). If the original hasn’t been sent yet, it is replaced.</div>
     </div>
   </div>
 </div>
@@ -266,52 +349,176 @@
 <input type="file" id="fApp" accept="image/*" capture="environment">
 <input type="file" id="fGal" accept="image/*" multiple>
 <canvas id="cv" class="hide"></canvas>
+<style>
+  #levelOv { inset:0; pointer-events:none; display:none; align-items:center; justify-content:center; }
+  #levelOv.on { display:flex; }
+  #levelOv i { display:block; width:62%; height:2px; background:rgba(255,255,255,.8); border-radius:2px; box-shadow:0 0 4px rgba(0,0,0,.7); transition:background .15s; }
+  #levelOv.ok i { background:#4caf50; }
+  .qitem { cursor:default; }
+</style>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const nls = (k, d) => { const v = localStorage.getItem(k); return v === null || v === '' ? d : Number(v); };
+  const nf = b => b >= 1048576 ? (b / 1048576).toFixed(b > 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
   const DEFAULT_CFG = { url: 'https://fhtpagfnshficnwkuqpm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZodHBhZ2Zuc2hmaWNud2t1cXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NDI0MjgsImV4cCI6MjA5MjQxODQyOH0.JNc21vGciJ6Z3p6Mn8QeDXI8l1Gr9GUK-sEQo-V7WiQ', bucket: 'photos' };
   const cfg = () => ({ url: (localStorage.getItem('pt_url') || DEFAULT_CFG.url).replace(/\/+$/, ''), key: localStorage.getItem('pt_key') || DEFAULT_CFG.key, bucket: localStorage.getItem('pt_bucket') || DEFAULT_CFG.bucket });
   const hdr = (x = {}) => { const c = cfg(); return { apikey: c.key, Authorization: 'Bearer ' + c.key, ...x }; };
   const hasCfg = () => { const c = cfg(); return !!(c.url && c.key); };
   function setBar(t, cls) { const b = $('bar'); b.textContent = t; b.className = cls || ''; }
   function toast(t) { const el = $('toast'); el.textContent = t || ''; el.classList.toggle('on', !!t); clearTimeout(toast.t); if (t) toast.t = setTimeout(() => el.classList.remove('on'), 3500); }
-  const showToast = toast;
+
+  /* ============ settings state ============ */
+  let ratio = localStorage.getItem('pt_ratio') || '4:3';
+  let sizeMode = localStorage.getItem('pt_size') || 'actual';
+  let reSize = nls('pt_resize', 2560);
+  let capQ = clamp(nls('pt_capq', 98), 60, 100);
+  let capSh = clamp(nls('pt_capsh', 0), 0, 100);
+  let hqScale = localStorage.getItem('pt_caphq') !== '0';
+  let afterMode = localStorage.getItem('pt_after') || 'edit';
+  let burstN = nls('pt_burst', 3);
+  let gridOn = localStorage.getItem('pt_grid') === '1';
+  let levelOn = localStorage.getItem('pt_level') === '1';
+  let conc = clamp(nls('pt_conc', 2), 1, 4);
+  let retries = clamp(nls('pt_retries', 3), 0, 6);
+  let timeoutS = clamp(nls('pt_timeout', 180), 30, 300);
+
   $('sbUrl').value = cfg().url; $('sbKey').value = cfg().key; $('sbBucket').value = cfg().bucket;
   $('btnSaveCfg').onclick = () => {
     localStorage.setItem('pt_url', $('sbUrl').value.trim()); localStorage.setItem('pt_key', $('sbKey').value.trim()); localStorage.setItem('pt_bucket', $('sbBucket').value.trim() || 'photos');
     refreshBar(); closeSheet(); toast('Settings saved.');
   };
+  $('btnTestCfg').onclick = async () => {
+    const m = $('testMsg'); m.textContent = 'Testing…';
+    const c = { url: $('sbUrl').value.trim().replace(/\/+$/, ''), key: $('sbKey').value.trim(), bucket: $('sbBucket').value.trim() || 'photos' };
+    if (!c.url || !c.key) { m.textContent = '✗ Enter the project URL and the anon key.'; return; }
+    try {
+      const r = await fetch(`${c.url}/storage/v1/bucket/${encodeURIComponent(c.bucket)}`, { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key } });
+      if (r.ok) { const j = await r.json().catch(() => ({})); m.textContent = '✓ Connected. Bucket “' + c.bucket + '” is reachable' + (j && j.public ? '' : ' (private, which is fine)') + '.'; }
+      else if (r.status === 404) m.textContent = '✗ Bucket “' + c.bucket + '” was not found. Create it in Supabase → Storage.';
+      else if (r.status === 400 || r.status === 401 || r.status === 403) m.textContent = '✗ Key rejected (HTTP ' + r.status + '). Paste the anon public key again.';
+      else m.textContent = '✗ HTTP ' + r.status + ' — ' + (await r.text()).slice(0, 140);
+    } catch (e) { m.textContent = '✗ ' + (e.message || 'Network error'); }
+  };
   function refreshBar() { if (!hasCfg()) setBar('Open ⚙ and enter your Supabase URL + key', ''); else setBar('Connected to Supabase — ready', 'ok'); }
+
+  /* ============ Settings UI wiring ============ */
+  function renderChips() {
+    document.querySelectorAll('#ratioChips button').forEach(b => b.classList.toggle('on', b.dataset.r === ratio));
+    document.querySelectorAll('#sizeChips button').forEach(b => b.classList.toggle('on', b.dataset.s === sizeMode));
+    document.querySelectorAll('#reSizeChips button').forEach(b => b.classList.toggle('on', Number(b.dataset.p) === reSize));
+    document.querySelectorAll('#afterChips button').forEach(b => b.classList.toggle('on', b.dataset.a === afterMode));
+    document.querySelectorAll('#burstChips button').forEach(b => b.classList.toggle('on', Number(b.dataset.b) === burstN));
+    document.querySelectorAll('#concChips button').forEach(b => b.classList.toggle('on', Number(b.dataset.c) === conc));
+    $('shapeBtn').textContent = ratio === 'full' ? 'Full' : ratio;
+    $('reSizeRow').classList.toggle('hide', sizeMode !== 'reduced');
+    $('reSizeChips').classList.toggle('hide', sizeMode !== 'reduced');
+    $('capQ').value = capQ; $('capQv').textContent = capQ;
+    $('capSh').value = capSh; $('capShv').textContent = capSh;
+    $('capHQ').checked = hqScale;
+    $('gridChk').checked = gridOn; $('levelChk').checked = levelOn;
+    $('retrySl').value = retries; $('retryV').textContent = retries;
+    $('toSl').value = timeoutS; $('toV').textContent = timeoutS;
+    $('gridOv').classList.toggle('hide', !gridOn);
+    $('levelOv').classList.toggle('on', levelOn && !!stream);
+  }
+  document.querySelectorAll('#ratioChips button').forEach(b => b.onclick = () => { ratio = b.dataset.r; localStorage.setItem('pt_ratio', ratio); renderChips(); layoutCam(); });
+  document.querySelectorAll('#sizeChips button').forEach(b => b.onclick = () => { sizeMode = b.dataset.s; localStorage.setItem('pt_size', sizeMode); renderChips(); if (stream) startCam(); });
+  document.querySelectorAll('#reSizeChips button').forEach(b => b.onclick = () => { reSize = Number(b.dataset.p); localStorage.setItem('pt_resize', String(reSize)); renderChips(); if (stream && sizeMode === 'reduced') startCam(); });
+  document.querySelectorAll('#afterChips button').forEach(b => b.onclick = () => { afterMode = b.dataset.a; localStorage.setItem('pt_after', afterMode); renderChips(); });
+  document.querySelectorAll('#burstChips button').forEach(b => b.onclick = () => { burstN = Number(b.dataset.b); localStorage.setItem('pt_burst', String(burstN)); renderChips(); });
+  document.querySelectorAll('#concChips button').forEach(b => b.onclick = () => { conc = Number(b.dataset.c); localStorage.setItem('pt_conc', String(conc)); renderChips(); pump(); });
+  $('capQ').oninput = e => { capQ = Number(e.target.value); localStorage.setItem('pt_capq', String(capQ)); $('capQv').textContent = capQ; };
+  $('capSh').oninput = e => { capSh = Number(e.target.value); localStorage.setItem('pt_capsh', String(capSh)); $('capShv').textContent = capSh; };
+  $('capHQ').onchange = e => { hqScale = e.target.checked; localStorage.setItem('pt_caphq', hqScale ? '1' : '0'); };
+  $('retrySl').oninput = e => { retries = Number(e.target.value); localStorage.setItem('pt_retries', String(retries)); $('retryV').textContent = retries; };
+  $('toSl').oninput = e => { timeoutS = Number(e.target.value); localStorage.setItem('pt_timeout', String(timeoutS)); $('toV').textContent = timeoutS; };
+  $('gridChk').onchange = e => { gridOn = e.target.checked; localStorage.setItem('pt_grid', gridOn ? '1' : '0'); renderChips(); };
+  $('levelChk').onchange = e => { levelOn = e.target.checked; localStorage.setItem('pt_level', levelOn ? '1' : '0'); renderChips(); };
+
+  /* ============ level (horizon) ============ */
+  window.addEventListener('deviceorientation', e => {
+    if (!levelOn) return;
+    const ang = Math.abs(window.orientation) === 90 ? (e.beta || 0) : (e.gamma || 0);
+    const bar = $('levelOv').firstElementChild; if (!bar) return;
+    bar.style.transform = 'rotate(' + (-ang) + 'deg)';
+    $('levelOv').classList.toggle('ok', Math.abs(ang) < 1.2);
+  });
+
   function mode(m) {
     $('phoneView').classList.toggle('hide', m !== 'phone'); $('pcView').classList.toggle('hide', m !== 'pc');
     $('tabPhone').classList.toggle('on', m === 'phone'); $('tabPc').classList.toggle('on', m === 'pc');
-    if (m === 'phone') { if (camWanted && !stream) startCam(); layoutCam(); } else stopCam(true);
+    if (m === 'phone') { if (camWanted && !stream) startCam(); layoutCam(); } else { stopCam(true); syncNow(); }
   }
   $('tabPhone').onclick = () => mode('phone'); $('tabPc').onclick = () => mode('pc');
   const sheet = $('sheet'), closeSheet = () => sheet.classList.add('hide');
-  $('btnMore').onclick = () => sheet.classList.remove('hide'); $('sheetClose').onclick = closeSheet; sheet.querySelector('.back').onclick = closeSheet;
-  const IDB = 'pt_phone', STORE = 'unsent';
-  function idb() {
-    return new Promise((res, rej) => { const r = indexedDB.open(IDB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  $('btnMore').onclick = () => { sheet.classList.remove('hide'); renderChips(); }; $('sheetClose').onclick = closeSheet; sheet.querySelector('.back').onclick = closeSheet;
+  const qSheet = $('qSheet'), closeQueue = () => qSheet.classList.add('hide');
+  $('qClose').onclick = closeQueue; qSheet.querySelector('.back').onclick = closeQueue;
+  $('qRetry').onclick = () => { for (const [k, e] of Object.entries(S)) if (e.st === 'fail') { e.st = 'queued'; e.err = ''; sendQ.push(k); } pump(); toast('Retrying failed uploads.'); renderQueue(); };
+  $('qSendHeld').onclick = () => {
+    let n = 0;
+    for (const [k, e] of Object.entries(S)) if (e.waitingForEdit) { e.waitingForEdit = false; e.st = 'queued'; sendQ.push(k); n++; dbPut({ id: k, blob: e.blob, ts: e.ts || Date.now(), held: false }); }
+    pump(); renderQueue(); if (n) toast(n + ' photo(s) sent as-is.'); else toast('Nothing is being held.');
+  };
+
+  /* ============ high quality canvas helpers ============ */
+  function hqResize(img, sx, sy, sw, sh, dw, dh) {
+    let cur = img, cx = sx, cy = sy, cw = sw, ch = sh;
+    let guard = 0;
+    while (cw / 2 >= dw && ch / 2 >= dh && guard++ < 8) {
+      const nw = Math.max(dw, Math.round(cw / 2)), nh = Math.max(dh, Math.round(ch / 2));
+      const c = document.createElement('canvas'); c.width = nw; c.height = nh;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(cur, cx, cy, cw, ch, 0, 0, nw, nh);
+      cur = c; cx = 0; cy = 0; cw = nw; ch = nh;
+    }
+    const out = document.createElement('canvas'); out.width = dw; out.height = dh;
+    const x = out.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(cur, cx, cy, cw, ch, 0, 0, dw, dh);
+    return out;
   }
-  async function dbTx(m, fn) {
-    try { const db = await idb(); return await new Promise((res, rej) => { const tx = db.transaction(STORE, m), st = tx.objectStore(STORE), out = fn(st); tx.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined); tx.onerror = () => rej(tx.error); }); }
-    catch (e) { return undefined; }
+  function drawTo(img, sx, sy, sw, sh, dw, dh, hq) {
+    if (hq && (dw < sw * 0.98 || dh < sh * 0.98) && dw > 0 && dh > 0) { try { return hqResize(img, sx, sy, sw, sh, dw, dh); } catch (e) {} }
+    const c = document.createElement('canvas'); c.width = Math.max(1, dw); c.height = Math.max(1, dh);
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
   }
-  const dbPut = r => dbTx('readwrite', s => s.put(r)); const dbDel = id => dbTx('readwrite', s => s.delete(id)); const dbAll = async () => (await dbTx('readonly', s => s.getAll())) || [];
+  function encode(cv, q, mime) {
+    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode failed')), mime || 'image/jpeg', (q || 98) / 100));
+  }
+  function sharpen(cv, amt) {
+    if (amt <= 0) return;
+    const w = cv.width, h = cv.height, x = cv.getContext('2d'), im = x.getImageData(0, 0, w, h), src = im.data, out = new Uint8ClampedArray(src);
+    const a = clamp(amt, 0, 100) / 100 * 0.9, c = 1 + 4 * a, w4 = w * 4;
+    for (let y = 1; y < h - 1; y++) { let p = (y * w + 1) * 4; for (let xx = 1; xx < w - 1; xx++, p += 4) { for (let k = 0; k < 3; k++) { const i = p + k; out[i] = c * src[i] - a * (src[i - 4] + src[i + 4] + src[i - w4] + src[i + w4]); } } }
+    im.data.set(out); x.putImageData(im, 0, 0);
+  }
+  function clarity(cv, amt) {           // local contrast at a large radius (keeps gold detail crisp)
+    if (amt <= 0) return;
+    const w = cv.width, h = cv.height, f = Math.max(6, Math.round(Math.max(w, h) / 120));
+    const sw = Math.max(2, Math.round(w / f)), sh = Math.max(2, Math.round(h / f));
+    const sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+    const sx = sm.getContext('2d'); sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, sw, sh);
+    const bg = document.createElement('canvas'); bg.width = w; bg.height = h;
+    const bx = bg.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, w, h);
+    const x = cv.getContext('2d'), A = x.getImageData(0, 0, w, h), B = bx.getImageData(0, 0, w, h), a = amt / 100 * 1.3;
+    const d = A.data, b = B.data;
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) { const j = i + k; d[j] = d[j] + a * (d[j] - b[j]); }
+    x.putImageData(A, 0, 0);
+  }
+
   const video = $('video');
   const RATIOS = { '1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '3:2': 3 / 2, '16:9': 16 / 9, 'full': null };
   const SHAPES = Object.keys(RATIOS);
-  let ratio = localStorage.getItem('pt_ratio') || '4:3', sizeMode = localStorage.getItem('pt_size') || 'actual';
   let facing = 'environment', stream = null, wake = null;
   let camWanted = localStorage.getItem('pt_cam') !== '0';
   let wbPref = localStorage.getItem('pt_wb') || 'auto', evPref = Number(localStorage.getItem('pt_ev') || 0), focusPref = localStorage.getItem('pt_focus') || 'auto';
-  let burstOn = localStorage.getItem('pt_burst') !== '0', gridOn = localStorage.getItem('pt_grid') === '1', camCaps = {};
-  function renderChips() {
-    document.querySelectorAll('#ratioChips button').forEach(b => b.classList.toggle('on', b.dataset.r === ratio));
-    document.querySelectorAll('#sizeChips button').forEach(b => b.classList.toggle('on', b.dataset.s === sizeMode)); $('shapeBtn').textContent = ratio === 'full' ? 'Full' : ratio;
-  }
+  let camCaps = {};
   function layoutCam() {
     const area = $('camArea'), box = $('camBox'), aw = area.clientWidth, ah = area.clientHeight; if (!aw || !ah) return;
     const r = RATIOS[ratio]; if (!r) { box.style.width = aw + 'px'; box.style.height = ah + 'px'; return; }
@@ -322,10 +529,10 @@
     if (w0 / h0 > r) { const sw = Math.round(h0 * r); return { sx: Math.round((w0 - sw) / 2), sy: 0, sw, sh: h0 }; }
     const sh = Math.round(w0 / r); return { sx: 0, sy: Math.round((h0 - sh) / 2), sw: w0, sh };
   }
-  document.querySelectorAll('#ratioChips button').forEach(b => b.onclick = () => { ratio = b.dataset.r; localStorage.setItem('pt_ratio', ratio); renderChips(); layoutCam(); });
-  document.querySelectorAll('#sizeChips button').forEach(b => b.onclick = () => { sizeMode = b.dataset.s; localStorage.setItem('pt_size', sizeMode); renderChips(); if (stream) startCam(); });
   $('shapeBtn').onclick = () => { ratio = SHAPES[(SHAPES.indexOf(ratio) + 1) % SHAPES.length]; localStorage.setItem('pt_ratio', ratio); renderChips(); layoutCam(); toast('Shape ' + (ratio === 'full' ? 'Full' : ratio)); };
   window.addEventListener('resize', layoutCam); window.addEventListener('orientationchange', () => setTimeout(layoutCam, 250));
+
+  /* ============ zoom ============ */
   let zoom = 1, zMin = 1, zMax = 4, zStep = 0.1, hwZoom = false;
   const clampZ = z => Math.min(zMax, Math.max(zMin, z)); const fmtZ = z => (Math.round(z * 10) / 10).toFixed(1) + '×';
   function setZoomRange(caps) {
@@ -349,11 +556,12 @@
   cb.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) setZoom(pinchZ * dist() / pinchD); });
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) cb.addEventListener(t, e => pts.delete(e.pointerId));
   function camMsg(t) { $('camMsg').textContent = t || ''; if (t) toast(t); }
-  /* ---------- camera: ask for the biggest mode the device really has ---------- */
-  let ic = null;   // ImageCapture handle: gives full sensor stills instead of a preview frame
-  function buildAttempts(hi) {
+
+  /* ============ camera ============ */
+  let ic = null;
+  function buildAttempts(hi, cap) {
     const AR = { '4:3': 4 / 3, '3:2': 3 / 2, '16:9': 16 / 9 }, ar = AR[ratio];
-    const sizes = hi ? [[4096, 3072], [3840, 2160], [2560, 1920], [1920, 1080], null] : [[1920, 1080], [1280, 720], null];
+    const sizes = hi ? [[8192, 6144], [6144, 4608], [4096, 3072], [3840, 2160], [2560, 1920], [1920, 1080], null] : [[cap || 3840, Math.round((cap || 3840) * 3 / 4)], [1920, 1080], [1280, 720], null];
     return sizes.map(s => {
       const v = { facingMode: { ideal: facing } };
       if (s) { v.width = { ideal: s[0], min: 640 }; v.height = { ideal: s[1], min: 480 }; }
@@ -361,9 +569,9 @@
       return v;
     });
   }
-  async function openStream(hi) {
+  async function openStream(hi, cap) {
     let last = null;
-    for (const v of buildAttempts(hi)) {
+    for (const v of buildAttempts(hi, cap)) {
       try { return await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
       catch (e) { last = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'NotFoundError')) throw e; }
     }
@@ -380,8 +588,6 @@
     } catch (e) {}
     return s;
   }
-  /* Full-resolution still from the sensor. The raw camera JPEG is kept in lastStillBlob
-     so it can be sent untouched (no re-encode) when no crop is needed. */
   let lastStillBlob = null;
   function sharpScore(bmp) {
     const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, 800 / Math.max(w0, h0));
@@ -404,11 +610,9 @@
     try { return await ic.takePhoto({ ...opts, fillLightMode: 'off', redEyeReduction: false }); }
     catch (e) { return await ic.takePhoto(Object.keys(opts).length ? opts : undefined); }
   }
-  // Takes 1 or 3 full-resolution stills and keeps the sharpest one. The raw camera JPEG
-  // of the winner is kept in lastStillBlob so it can be sent without any re-encoding.
   async function stillFromCamera() {
     if (!ic) return null;
-    const n = burstOn ? 3 : 1; let best = null;
+    const n = burstN > 1 ? burstN : 1; let best = null;
     for (let i = 0; i < n; i++) {
       let blob; try { blob = await oneStill(); } catch (e) { if (!best) throw e; break; }
       const bmp = await loadBitmap(blob);
@@ -437,12 +641,11 @@
   function renderGold() {
     document.querySelectorAll('#focusChips button').forEach(b => b.classList.toggle('on', b.dataset.f === focusPref));
     document.querySelectorAll('#wbChips button').forEach(b => b.classList.toggle('on', b.dataset.w === wbPref));
+    const ec = camCaps.exposureCompensation, sl = $('evSl');
+    if (ec && ec.max > ec.min) { sl.disabled = false; sl.min = ec.min; sl.max = ec.max; sl.step = ec.step || 0.1; } else sl.disabled = true;
     $('evSl').value = evPref; $('evV').textContent = (evPref > 0 ? '+' : '') + evPref.toFixed(1);
-    $('burstChk').checked = burstOn; $('gridChk').checked = gridOn; $('gridOv').classList.toggle('hide', !gridOn);
   }
   function goldUi(caps) {
-    const ec = caps.exposureCompensation, sl = $('evSl');
-    if (ec && ec.max > ec.min) { sl.disabled = false; sl.min = ec.min; sl.max = ec.max; sl.step = ec.step || 0.1; } else sl.disabled = true;
     $('focusCloseBtn').hidden = !(caps.focusDistance && Array.isArray(caps.focusMode) && caps.focusMode.includes('manual'));
     document.querySelectorAll('#wbChips button:not([data-w="auto"])').forEach(b => b.hidden = !caps.colorTemperature);
     const f = []; if (caps.focusMode) f.push('focus'); if (caps.exposureCompensation) f.push('exposure'); if (caps.colorTemperature) f.push('white balance');
@@ -451,8 +654,6 @@
   document.querySelectorAll('#focusChips button').forEach(b => b.onclick = () => { focusPref = b.dataset.f; localStorage.setItem('pt_focus', focusPref); renderGold(); applyGold(); });
   document.querySelectorAll('#wbChips button').forEach(b => b.onclick = () => { wbPref = b.dataset.w; localStorage.setItem('pt_wb', wbPref); renderGold(); applyGold(); });
   $('evSl').oninput = e => { evPref = Number(e.target.value); localStorage.setItem('pt_ev', String(evPref)); renderGold(); applyAdv({ exposureCompensation: evPref }); };
-  $('burstChk').onchange = e => { burstOn = e.target.checked; localStorage.setItem('pt_burst', burstOn ? '1' : '0'); };
-  $('gridChk').onchange = e => { gridOn = e.target.checked; localStorage.setItem('pt_grid', gridOn ? '1' : '0'); renderGold(); };
   async function tapFocus(cx, cy) {
     const r = cb.getBoundingClientRect(); if (!r.width || !r.height) return;
     const nx = Math.min(1, Math.max(0, (cx - r.left) / r.width)), ny = Math.min(1, Math.max(0, (cy - r.top) / r.height));
@@ -472,16 +673,16 @@
     stopCam(true);
     try {
       const hi = sizeMode === 'actual';
-      const s = hi ? await maximiseStream(await openStream(true)) : await openStream(false);
+      const s = hi ? await maximiseStream(await openStream(true)) : await openStream(false, reSize);
       stream = s; video.srcObject = s;
       try { await video.play(); } catch (e) {}
       camWanted = true; localStorage.setItem('pt_cam', '1'); $('camPlaceholder').classList.add('hide');
       const tr = s.getVideoTracks()[0], caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};
       $('btnTorch').hidden = !caps.torch; if (tr) tr.__torch = false;
       ic = null; if (typeof ImageCapture !== 'undefined' && tr) { try { ic = new ImageCapture(tr); } catch (e) { ic = null; } }
-      setZoomRange(caps); camCaps = caps; goldUi(caps); renderGold(); await applyGold();
+      setZoomRange(caps); camCaps = caps; goldUi(caps); renderGold(); renderChips(); await applyGold();
       const st = tr && tr.getSettings ? tr.getSettings() : {};
-      $('camMsg').textContent = st.width && st.height ? ('Live camera ' + st.width + '×' + st.height + (ic ? ' · full-resolution stills enabled' : '')) : '';
+      $('camMsg').textContent = st.width && st.height ? ('Live camera ' + st.width + '×' + st.height + (ic ? ' · full-resolution stills enabled' : ' · preview frames only')) : '';
       try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {} layoutCam(); return true;
     } catch (e) { stream = null; ic = null; $('camPlaceholder').classList.remove('hide'); if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { camWanted = false; localStorage.setItem('pt_cam', '0'); } camMsg('Camera unavailable (' + ((e && (e.name || 'error')) || 'error') + '). Allow camera access, or use “Camera app”.'); return false; }
   }
@@ -489,18 +690,23 @@
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.srcObject = null; ic = null; $('camPlaceholder').classList.remove('hide');
     $('zoomRow').classList.add('hide'); $('zoomChips').classList.add('hide'); video.style.transform = 'none';
     if (wake) { try { wake.release(); } catch (e) {} wake = null; } if (!silent) { camWanted = false; localStorage.setItem('pt_cam', '0'); }
+    renderChips();
   }
   $('btnCam').onclick = () => { stream ? stopCam(false) : startCam(); };
   $('btnFlip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; if (stream) startCam(); };
   $('btnTorch').onclick = async () => { try { const t = stream.getVideoTracks()[0], on = !t.__torch; await t.applyConstraints({ advanced: [{ torch: on }] }); t.__torch = on; } catch (e) { camMsg('Torch not supported.'); } };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) stopCam(true); } else if (camWanted && !stream && !$('phoneView').classList.contains('hide') && !modalOpen()) startCam(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream && !ED.src) stopCam(true); } else if (camWanted && !stream && !$('phoneView').classList.contains('hide') && !modalOpen()) startCam(); });
+
+  /* ============ capture ============ */
   let snapping = false;
+  function feedback() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
+  function encodeShot(cv) { return encode(cv, capQ, 'image/jpeg'); }
   async function snap() {
     if (snapping) return;
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) { toast('Camera not ready yet.'); return; }
     snapping = true; lastStillBlob = null;
-    if (burstOn && ic && sizeMode === 'actual') toast('Hold still – capturing 3 shots…');
+    if (burstN > 1 && ic && sizeMode === 'actual') toast('Hold still – capturing ' + burstN + ' shots…');
     let src = null;
     try {
       const tr = stream && stream.getVideoTracks()[0];
@@ -510,101 +716,141 @@
     try {
       const img = src || video;
       const W = src ? (src.width || src.naturalWidth) : vw, H = src ? (src.height || src.naturalHeight) : vh;
-      // crop on the real source (centred), so a still with a different aspect is kept, not discarded
       const b = cropRect(W, H);
       let sx = b.sx, sy = b.sy, sw = b.sw, sh = b.sh;
       if (!hwZoom && zoom > 1) { const f = 1 / zoom; sx = Math.round(sx + sw * (1 - f) / 2); sy = Math.round(sy + sh * (1 - f) / 2); sw = Math.round(sw * f); sh = Math.round(sh * f); }
       sx = Math.max(0, Math.min(W - 1, sx)); sy = Math.max(0, Math.min(H - 1, sy));
       sw = Math.max(1, Math.min(W - sx, sw)); sh = Math.max(1, Math.min(H - sy, sh));
-      // nothing to crop -> send the camera's own JPEG untouched (no re-encode loss)
-      if (src && lastStillBlob && lastStillBlob.type === 'image/jpeg' && sizeMode === 'actual' &&
-          sx <= 1 && sy <= 1 && Math.abs(sw - W) <= 2 && Math.abs(sh - H) <= 2) {
+      // nothing to crop and no post-processing -> send the camera's own JPEG, untouched (zero re-compression)
+      const fullFrame = sx <= 1 && sy <= 1 && Math.abs(sw - W) <= 2 && Math.abs(sh - H) <= 2;
+      if (src && lastStillBlob && lastStillBlob.type === 'image/jpeg' && sizeMode === 'actual' && capSh === 0 && fullFrame) {
         try { src.close && src.close(); } catch (e) {}
-        onCapture(lastStillBlob, undefined, true); return;
+        onCapture(lastStillBlob, undefined, null, 'camera'); return;
       }
-      const cap = sizeMode === 'actual' ? 0 : 1600, sc = cap ? Math.min(1, cap / Math.max(sw, sh)) : 1;
-      const cv = document.createElement('canvas');
-      cv.width = Math.max(1, Math.round(sw * sc)); cv.height = Math.max(1, Math.round(sh * sc));
-      const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-      x.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      const cap = sizeMode === 'actual' ? 0 : reSize, sc = cap ? Math.min(1, cap / Math.max(sw, sh)) : 1;
+      const dw = Math.max(1, Math.round(sw * sc)), dh = Math.max(1, Math.round(sh * sc));
+      const cv = drawTo(img, sx, sy, sw, sh, dw, dh, hqScale);
       if (src && src.close) { try { src.close(); } catch (e) {} }
-      cv.toBlob(b2 => { if (b2) onCapture(b2, undefined, true); else toast('Could not capture.'); }, 'image/jpeg', sizeMode === 'actual' ? 0.98 : 0.9);
+      if (capSh > 0) sharpen(cv, capSh);
+      encodeShot(cv).then(blob => { if (blob) onCapture(blob, undefined, null, 'camera'); else toast('Could not capture.'); }, e => toast('Could not encode: ' + e.message));
     } catch (e) { toast('Capture failed: ' + (e.message || e.name)); }
     finally { snapping = false; }
   }
-  function feedback() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
-  $('shutter').onclick = () => { if (!hasCfg()) { sheet.classList.remove('hide'); toast('Enter Supabase settings first.'); return; } if (stream) { feedback(); snap(); } else $('fApp').click(); };
+  $('shutter').onclick = () => {
+    if (!hasCfg()) { sheet.classList.remove('hide'); toast('Enter Supabase settings first.'); return; }
+    if (stream) { feedback(); snap(); } else { $('fApp').value = ''; $('fApp').click(); }
+  };
   $('btnApp').onclick = () => { if (!hasCfg()) { sheet.classList.remove('hide'); return; } $('fApp').value = ''; $('fApp').click(); };
   $('btnGal').onclick = () => { if (!hasCfg()) { sheet.classList.remove('hide'); return; } $('fGal').value = ''; $('fGal').click(); };
-  for (const id of ['fApp', 'fGal']) $(id).onchange = async e => { for (const f of [...(e.target.files || [])]) { try { const blob = await processFile(f); onCapture(blob, undefined, id === 'fApp'); } catch (x) { toast('Error: ' + x.message); } } };
+  for (const id of ['fApp', 'fGal']) $(id).onchange = async e => {
+    const files = [...(e.target.files || [])];
+    for (const f of files) { try { const blob = await processFile(f); onCapture(blob, undefined, null, 'file'); } catch (x) { toast('Error: ' + x.message); } }
+  };
   async function processFile(file) {
-    if (!RATIOS[ratio] && sizeMode === 'actual' && file.type === 'image/jpeg') return file;
+    const passthru = sizeMode === 'actual' && file.type === 'image/jpeg' && !RATIOS[ratio] && capSh === 0 && capQ >= 98;
+    if (passthru) return file;
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
     catch (e) { bmp = await new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; }); }
     const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, c = cropRect(w0, h0);
-    // nothing to crop or shrink -> pass the original JPEG through untouched
-    if (sizeMode === 'actual' && file.type === 'image/jpeg' && c.sx <= 1 && c.sy <= 1 && Math.abs(c.sw - w0) <= 2 && Math.abs(c.sh - h0) <= 2) { if (bmp.close) { try { bmp.close(); } catch (e) {} } return file; }
-    const sc = sizeMode === 'actual' ? 1 : Math.min(1, 1600 / Math.max(c.sw, c.sh));
-    const cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(c.sw * sc)); cv.height = Math.max(1, Math.round(c.sh * sc));
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(bmp, c.sx, c.sy, c.sw, c.sh, 0, 0, cv.width, cv.height);
+    if (sizeMode === 'actual' && file.type === 'image/jpeg' && capSh === 0 && capQ >= 98 && c.sx <= 1 && c.sy <= 1 && Math.abs(c.sw - w0) <= 2 && Math.abs(c.sh - h0) <= 2) { if (bmp.close) { try { bmp.close(); } catch (e) {} } return file; }
+    const sc = sizeMode === 'actual' ? 1 : Math.min(1, reSize / Math.max(c.sw, c.sh));
+    const dw = Math.max(1, Math.round(c.sw * sc)), dh = Math.max(1, Math.round(c.sh * sc));
+    const cv = drawTo(bmp, c.sx, c.sy, c.sw, c.sh, dw, dh, hqScale);
     if (bmp.close) { try { bmp.close(); } catch (e) {} }
-    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', sizeMode === 'actual' ? 0.98 : 0.9));
+    if (capSh > 0) sharpen(cv, capSh);
+    return encodeShot(cv);
   }
   async function reduceBlob(blob) {
-    const bmp = await createImageBitmap(blob), sc = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(bmp.width * sc)); cv.height = Math.max(1, Math.round(bmp.height * sc));
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const bmp = await loadBitmap(blob), sc = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+    const cv = drawTo(bmp, 0, 0, bmp.width, bmp.height, Math.max(1, Math.round(bmp.width * sc)), Math.max(1, Math.round(bmp.height * sc)), true);
     if (bmp.close) { try { bmp.close(); } catch (e) {} }
-    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', 0.9));
+    return encode(cv, 90, 'image/jpeg');
   }
-  const S = {}, sendQ = [], order = []; let active = 0, lastKey = '';
+  /* ============ capture queue ============ */
+  const S = {}, sendQ = [], order = []; let active = 0, lastKey = '', sentCount = 0;
   const modalOpen = () => !!document.querySelector('.modal:not(.hide)');
-  function newName() {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
-    return `photo_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}_${Math.random().toString(36).slice(2, 5)}.jpg`;
+  const pad = n => String(n).padStart(2, '0');
+  function newName(src) {
+    const d = new Date();
+    const tag = src === 'gallery' ? '_gal' : src === 'file' ? '_camapp' : '';
+    return `photo_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${Math.random().toString(36).slice(2, 5)}${tag}.jpg`;
   }
-  function onCapture(blob, name, editFirst = false, restoredHeld = false) {
-    name = name || newName();
-    const hold = !!(editFirst || restoredHeld);
-    S[name] = { st: 'queued', blob, thumb: URL.createObjectURL(blob), err: '', waitingForEdit: hold };
+  function onCapture(blob, name, editFirst, source) {
+    name = name || newName(source);
+    const hold = (editFirst === null || editFirst === undefined) ? afterMode === 'edit' : !!editFirst;
+    S[name] = { st: 'queued', blob, thumb: URL.createObjectURL(blob), err: '', waitingForEdit: hold, ts: Date.now(), prog: 0, size: blob.size };
     lastKey = name;
     if (!order.includes(name)) order.push(name);
     dbPut({ id: name, blob, ts: Date.now(), held: hold });
-    renderAll();
-    // New photos are HELD (never uploaded) until you press Send in the editor.
-    // Several held photos can be stepped through with the ‹ › arrows.
-    if (editFirst) { if ($('editor').classList.contains('hide')) openEditor(name); }
-    else if (!hold) { sendQ.push(name); pump(); }
+    renderAll(); renderQueue();
+    if (hold) { if ($('editor').classList.contains('hide')) openEditor(name); }
+    else { sendQ.push(name); pump(); }
   }
   function pump() {
-    while (active < 2 && sendQ.length) { const k = sendQ.shift(), e = S[k]; if (!e || e.st === 'sent' || e.st === 'sending' || e.waitingForEdit) continue; active++; send(k).finally(() => { active--; pump(); }); }
-    renderAll();
+    while (active < conc && sendQ.length) {
+      const k = sendQ.shift(), e = S[k];
+      if (!e || e.st === 'sent' || e.st === 'sending' || e.waitingForEdit) continue;
+      active++; send(k).finally(() => { active--; pump(); });
+    }
+    renderAll(); renderQueue();
+  }
+  function putObject(path, blob, onProgress, signal) {
+    return new Promise((res, rej) => {
+      const c = cfg(), x = new XMLHttpRequest();
+      x.open('POST', `${c.url}/storage/v1/object/${c.bucket}/${path}`, true);
+      const h = hdr({ 'Content-Type': blob.type || 'image/jpeg', 'cache-control': '3600' });
+      for (const k in h) { try { x.setRequestHeader(k, h[k]); } catch (e) {} }
+      x.timeout = timeoutS * 1000;
+      x.upload.onprogress = ev => { if (ev.lengthComputable && onProgress) onProgress(ev.loaded / ev.total); };
+      x.onload = () => res({ ok: x.status >= 200 && x.status < 300, status: x.status, text: x.responseText || '' });
+      x.onerror = () => rej(new Error('network error'));
+      x.ontimeout = () => rej(new Error('timeout'));
+      x.onabort = () => rej(new Error('cancelled'));
+      if (signal) signal.onabort = () => x.abort();
+      x.send(blob);
+    });
   }
   async function send(k) {
-    const e = S[k], c = cfg(); e.st = 'sending'; renderAll();
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 180000);
+    const e = S[k]; if (!e) return;
+    e.st = 'sending'; e.err = ''; e.prog = 0; renderAll(); renderQueue();
+    const tries = Math.max(1, retries + 1);
+    for (let attempt = 1; attempt <= tries; attempt++) {
       try {
-        const resp = await fetch(`${c.url}/storage/v1/object/${c.bucket}/${k}`, { method: 'POST', headers: hdr({ 'Content-Type': 'image/jpeg' }), body: e.blob, signal: ac.signal });
-        if (resp.ok) { e.st = 'sent'; e.err = ''; dbDel(k); pruneSent(k); renderAll(); return; }
-        let msg = ''; try { msg = (await resp.json()).message || ''; } catch (x) {} e.err = msg || ('HTTP ' + resp.status);
-        // only shrink when the server explicitly says the file is too large (413)
-        if (resp.status === 413 && !e.reduced) { try { e.blob = await reduceBlob(e.blob); e.reduced = true; e.err = ''; attempt--; continue; } catch (x) {} }
-        if (resp.status === 400 || resp.status === 401 || resp.status === 403 || resp.status === 409 || resp.status === 413) break;
+        const r = await putObject(k, e.blob, p => { e.prog = p; updateBars(); });
+        if (r.ok) {
+          e.st = 'sent'; e.prog = 1; e.err = ''; sentCount++; dbDel(k); pruneSent(k);
+          renderAll(); renderQueue();
+          toast('Sent ✓  ' + nf(e.size));
+          return;
+        }
+        let msg = ''; try { msg = (JSON.parse(r.text).message) || ''; } catch (x) { msg = String(r.text || '').slice(0, 120); }
+        e.err = msg || ('HTTP ' + r.status);
+        // server says too large -> shrink once and go again
+        if (r.status === 413 && !e.reduced) {
+          try {
+            e.blob = await reduceBlob(e.blob); e.size = e.blob.size; e.reduced = true; e.err = '';
+            e.thumb = URL.createObjectURL(e.blob); attempt--; toast('File was too large — retrying smaller (' + nf(e.size) + ').');
+            continue;
+          } catch (x) {}
+        }
+        if ([400, 401, 403, 409, 413].includes(r.status)) break;   // no point retrying these
       } catch (err) {
-        e.err = err.name === 'AbortError' ? 'timeout' : (err.message || 'network');
-      } finally { clearTimeout(t); }
-      if (attempt < 3) await sleep(1500 * attempt);
+        e.err = err.message === 'timeout' ? 'timed out' : (err.message || 'network error');
+        if (navigator.onLine === false) { e.err = 'offline — will retry'; }
+      }
+      if (attempt < tries) { e.err += ' · retry ' + attempt; renderQueue(); await sleep(Math.min(8000, 1000 * Math.pow(2, attempt - 1))); }
     }
-    e.st = 'fail'; renderAll(); toast('Not sent: ' + e.err + ' — tap “Retry failed”.');
+    e.st = 'fail'; renderAll(); renderQueue();
+    toast('Not sent: ' + e.err + ' — open ☰ Queue and tap Retry.');
   }
-  $('btnRetry').onclick = () => { toast(''); for (const [k, e] of Object.entries(S)) if (e.st === 'fail') { e.st = 'queued'; sendQ.push(k); } pump(); };
-  window.addEventListener('online', () => $('btnRetry').click());
+  $('btnRetry').onclick = () => $('qRetry').click();
+  if (navigator.connection && navigator.connection.addEventListener) {
+    navigator.connection.addEventListener('change', () => { if (navigator.onLine) $('qRetry').click(); });
+  }
+  window.addEventListener('online', () => { toast('Back online.'); $('qRetry').click(); });
+  window.addEventListener('offline', () => toast('Offline — photos are kept and sent when you reconnect.'));
+
   function pruneSent(keep) {
     for (const [k, e] of Object.entries(S)) {
       if (e.st !== 'sent' || k === keep || k === lastKey) continue;
@@ -612,55 +858,108 @@
       delete S[k]; const i = order.indexOf(k); if (i >= 0) order.splice(i, 1);
     }
   }
-  function renderAll() {
-    const all = Object.values(S), sent = all.filter(e => e.st === 'sent').length, pend = all.filter(e => !e.waitingForEdit && (e.st === 'queued' || e.st === 'sending')).length, held = all.filter(e => e.waitingForEdit).length, fail = all.filter(e => e.st === 'fail').length;
-    $('sendTxt').textContent = !all.length ? 'Nothing sent yet.' : `Sent ${sent}` + (pend ? ` · sending ${pend}…` : '') + (held ? ` · ${held} waiting for edit` : '') + (fail ? ` · ${fail} failed` : '');
-    $('btnRetry').classList.toggle('hide', !fail); const e = S[lastKey], slot = $('slotLast'); slot.className = 'slot' + (e ? (e.st === 'sent' ? ' done' : e.st === 'fail' ? ' fail' : '') : '');
-    $('thLast').innerHTML = e ? '<img src="' + e.thumb + '">' : '—'; $('stLast').textContent = !e ? '' : e.waitingForEdit ? 'edit & send ✎' : { queued: 'queued', sending: 'sending…', sent: 'sent ✓', fail: 'failed ✗' }[e.st];
+  function updateBars() {
+    const all = Object.values(S), sending = all.filter(e => e.st === 'sending');
+    const up = sending.length ? sending.reduce((a, e) => a + (e.prog || 0), 0) / sending.length : 0;
+    $('upBar').firstElementChild.style.width = Math.round(up * 100) + '%';
   }
+  function renderAll() {
+    const all = Object.values(S), sent = all.filter(e => e.st === 'sent').length, pend = all.filter(e => !e.waitingForEdit && (e.st === 'queued' || e.st === 'sending')).length,
+      held = all.filter(e => e.waitingForEdit).length, fail = all.filter(e => e.st === 'fail').length;
+    $('sendTxt').textContent = !all.length ? 'Nothing sent yet.' : `Sent ${sent}` + (pend ? ` · uploading ${pend}…` : '') + (held ? ` · ${held} waiting for edit` : '') + (fail ? ` · ${fail} failed` : '');
+    $('btnRetry').classList.toggle('hide', !fail);
+    const e = S[lastKey], slot = $('slotLast');
+    slot.className = 'slot' + (e ? (e.st === 'sent' ? ' done' : e.st === 'fail' ? ' fail' : '') : '');
+    $('thLast').innerHTML = e ? '<img src="' + e.thumb + '">' : '—';
+    $('stLast').textContent = !e ? '' : e.waitingForEdit ? 'edit & send ✎' : { queued: 'queued', sending: 'uploading…', sent: 'sent ✓', fail: 'failed ✗' }[e.st];
+    updateBars();
+  }
+  function renderQueue() {
+    if (qSheet.classList.contains('hide')) return;
+    const keys = order.slice().reverse(), list = $('qList'); list.innerHTML = '';
+    const held = keys.filter(k => S[k] && S[k].waitingForEdit).length, fail = keys.filter(k => S[k] && S[k].st === 'fail').length;
+    $('qHint').textContent = !keys.length ? 'The queue is empty.' : `${keys.length} photo(s) in the queue` + (held ? ` · ${held} held in the editor` : '') + (fail ? ` · ${fail} failed` : '') + '. Held photos are never uploaded until you press Send.';
+    for (const k of keys) {
+      const e = S[k]; if (!e) continue;
+      const row = document.createElement('div'); row.className = 'qitem' + (e.st === 'sent' ? ' done' : e.st === 'fail' ? ' fail' : '');
+      const stTxt = e.waitingForEdit ? 'held — open to edit or send as-is' : e.st === 'sending' ? 'uploading ' + Math.round((e.prog || 0) * 100) + '%' : e.st === 'sent' ? 'sent ✓' : e.st === 'fail' ? 'failed ✗ ' + (e.err || '') : 'waiting…';
+      row.innerHTML = `<div class="qthumb"><img src="${e.thumb}"></div>
+        <div class="qmain"><div class="qn">${k}</div><div class="qs">${nf(e.size)} · ${stTxt}</div></div>`;
+      const b1 = document.createElement('button'); b1.textContent = e.waitingForEdit ? '✎' : '🖼'; b1.title = 'Open in editor';
+      b1.onclick = () => { closeQueue(); openEditor(k); };
+      const b2 = document.createElement('button'); b2.textContent = e.st === 'fail' ? '↻' : '🗑'; b2.title = e.st === 'fail' ? 'Retry' : 'Remove';
+      b2.onclick = () => {
+        if (e.st === 'fail') { e.st = 'queued'; e.err = ''; sendQ.push(k); pump(); }
+        else if (e.st === 'sending') { toast('Still uploading — wait a moment.'); return; }
+        else { dropEntry(k); renderAll(); renderQueue(); }
+      };
+      row.appendChild(b1); row.appendChild(b2);
+      list.appendChild(row);
+    }
+  }
+  $('btnQueue').onclick = () => { qSheet.classList.remove('hide'); renderQueue(); };
+  setInterval(() => { if (!$('qSheet').classList.contains('hide')) renderQueue(); }, 700);
+
+  /* ============ PC receiver ============ */
   let dirHandle = null, syncing = false, realtimeClient = null, realtimeChannel = null;
-  const downloadedNames = new Set();
+  const downloadedNames = new Set(); const newNames = [];
   const log = m => { const t = new Date().toLocaleTimeString(); $('log').textContent = `[${t}] ${m}\n` + $('log').textContent; };
+  let nameMode2 = localStorage.getItem('pt_namemode') || 'hq';
+  document.querySelectorAll('#nameMode button').forEach(b => {
+    b.classList.toggle('on', b.dataset.n === nameMode2);
+    b.onclick = () => { nameMode2 = b.dataset.n; localStorage.setItem('pt_namemode', nameMode2); document.querySelectorAll('#nameMode button').forEach(x => x.classList.toggle('on', x === b)); };
+  });
+  $('subDate').checked = localStorage.getItem('pt_subdate') === '1';
+  $('subDate').onchange = e => localStorage.setItem('pt_subdate', e.target.checked ? '1' : '0');
+  $('skipExist').checked = localStorage.getItem('pt_skipexist') !== '0';
+  $('skipExist').onchange = e => localStorage.setItem('pt_skipexist', e.target.checked ? '1' : '0');
+  $('delAfter').checked = localStorage.getItem('pt_delafter') !== '0';
+  $('delAfter').onchange = e => localStorage.setItem('pt_delafter', e.target.checked ? '1' : '0');
+
+  function targetDir(dateStr) {
+    if (!$('subDate').checked) return Promise.resolve(dirHandle);
+    return dirHandle.getDirectoryHandle(dateStr, { create: true });
+  }
+  function fileFor(name, created) {
+    const base = name.split('/').pop();
+    if (nameMode2 === 'hq') return base;
+    const d = created ? new Date(created) : new Date();
+    if (nameMode2 === 'time') return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
+    const n = Number(localStorage.getItem('pt_seq') || 0) + 1; return String(n).padStart(4, '0') + '.jpg';
+  }
+  async function exists(dir, fname) { try { await dir.getFileHandle(fname); return true; } catch (e) { return false; } }
 
   async function ensureRealtime() {
     if (!dirHandle) { log('Choose a folder first.'); return false; }
     if (!hasCfg()) { sheet.classList.remove('hide'); return false; }
     if (realtimeChannel) return true;
     try {
-      if (!window.supabase || !window.supabase.createClient) {
-        await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-      }
+      if (!window.supabase || !window.supabase.createClient) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
       const c = cfg();
       realtimeClient = window.supabase.createClient(c.url, c.key);
-      realtimeChannel = realtimeClient
-        .channel('photo-transfer-storage-inserts')
-        .on('postgres_changes', {
-          event: 'INSERT',
-          schema: 'storage',
-          table: 'objects',
-          filter: 'bucket_id=eq.' + c.bucket
-        }, payload => {
+      realtimeChannel = realtimeClient.channel('photo-transfer-storage-inserts')
+        .on('postgres_changes', { event: 'INSERT', schema: 'storage', table: 'objects', filter: 'bucket_id=eq.' + c.bucket }, payload => {
           const row = payload && payload.new;
           if (!row || !row.name || row.bucket_id !== c.bucket) return;
           log('🔔 New photo notification: ' + row.name);
-          downloadOne(row.name).catch(e => log('✗ Download failed: ' + e.message));
+          downloadOne(row.name, row.created_at).then(() => log('✓ Saved ' + row.name)).catch(e => log('✗ Download failed: ' + e.message));
         })
         .subscribe(status => {
           if (status === 'SUBSCRIBED') log('✓ Live notifications connected. Waiting for new photos…');
-          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            log('! Realtime status: ' + status + '. Check Supabase Realtime settings.');
-          }
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { log('! Realtime status: ' + status + ' — using polling every 20 s instead.'); startPolling(); }
         });
       return true;
     } catch (e) {
-      realtimeChannel = null;
-      log('✗ Could not start live notifications: ' + e.message);
-      log('Enable Realtime for storage.objects in Supabase, then reload this page.');
-      return false;
+      realtimeChannel = null; log('✗ Could not start live notifications: ' + e.message); log('Enable Realtime for storage.objects in Supabase. Polling every 20 s instead.');
+      startPolling(); return false;
     }
   }
+  let pollTimer = 0;
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => { if (dirHandle && $('pcView') && !$('pcView').classList.contains('hide') && !syncing) syncNow(true); }, 20000);
+  }
 
-  /* ---------- remember the chosen PC folder ---------- */
   let pendingHandle = null;
   const hdb = () => new Promise((res, rej) => { const r = indexedDB.open('pt_pc', 1); r.onupgradeneeded = () => r.result.createObjectStore('handles'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   async function saveHandle(h) { const db = await hdb(); return new Promise((res, rej) => { const tx = db.transaction('handles', 'readwrite'); tx.objectStore('handles').put(h, 'dir'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
@@ -687,39 +986,45 @@
     } catch (e) { log('Folder not chosen or access cancelled.'); }
   };
 
-  async function downloadOne(name) {
+  function addThumb(blob, label) {
+    const box = $('pcThumbs'); if (box.children.length > 11) box.removeChild(box.firstChild);
+    const im = document.createElement('img'); im.src = URL.createObjectURL(blob); im.title = label || ''; box.appendChild(im);
+  }
+  async function downloadOne(name, created) {
     if (!dirHandle) { log('Notification received, but choose a PC folder first.'); return; }
     if (!name || downloadedNames.has(name)) return;
-    // Avoid duplicate concurrent downloads for the same object.
     downloadedNames.add(name);
     const c = cfg();
     try {
       const g = await fetch(`${c.url}/storage/v1/object/authenticated/${c.bucket}/${encodeURIComponent(name).replace(/%2F/g, '/')}`, { headers: hdr() });
       if (!g.ok) throw new Error('HTTP ' + g.status + ' ' + (await g.text()).slice(0, 180));
       const blob = await g.blob();
-      const fh = await dirHandle.getFileHandle(name.split('/').pop(), { create: true });
-      const w = await fh.createWritable();
-      await w.write(blob);
-      await w.close();
-      log('✓ Saved new photo ' + name);
-      if ($('delAfter').checked) {
-        const d = await fetch(`${c.url}/storage/v1/object/${c.bucket}/${encodeURIComponent(name).replace(/%2F/g, '/')}`, {
-          method: 'DELETE', headers: hdr()
-        });
-        if (!d.ok) log('! Saved on PC, but could not delete from Supabase: ' + name);
-      }
-    } catch (e) {
-      downloadedNames.delete(name);
-      throw e;
-    }
+      const d = created ? new Date(created) : new Date();
+      const dir = await targetDir(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+      let fname = fileFor(name, created);
+      if ($('skipExist').checked && await exists(dir, fname)) { log('↷ Skipped ' + fname + ' (already on the PC)'); downloadedNames.add(name); if ($('delAfter').checked) await delObj(name); return; }
+      const fh = await dir.getFileHandle(fname, { create: true });
+      const w = await fh.createWritable(); await w.write(blob); await w.close();
+      if (nameMode2 === 'seq') localStorage.setItem('pt_seq', String(Number(localStorage.getItem('pt_seq') || 0) + 1));
+      log('✓ Saved ' + fname + '  (' + nf(blob.size) + ')');
+      newNames.push(fname); addThumb(blob, fname);
+      $('pcStatus').textContent = 'Last saved: ' + fname + ' · ' + nf(blob.size);
+      if ($('delAfter').checked) await delObj(name);
+    } catch (e) { downloadedNames.delete(name); throw e; }
+  }
+  async function delObj(name) {
+    const c = cfg();
+    const d = await fetch(`${c.url}/storage/v1/object/${c.bucket}/${encodeURIComponent(name).replace(/%2F/g, '/')}`, { method: 'DELETE', headers: hdr() });
+    if (!d.ok) log('! Saved on PC, but could not delete from Supabase: ' + name);
   }
 
-  async function syncNow() {
+  async function syncNow(quiet) {
     if (syncing) return;
     const c = cfg();
-    if (!dirHandle) { log('Choose a folder first.'); return; }
+    if (!dirHandle) { if (!quiet) log('Choose a folder first.'); return; }
     if (!hasCfg()) { sheet.classList.remove('hide'); return; }
-    syncing = true;
+    syncing = true; if (!quiet) log('↻ Syncing…');
+    $('pcStatus').textContent = 'Checking for new photos…';
     try {
       const r = await fetch(`${c.url}/storage/v1/object/list/${c.bucket}`, {
         method: 'POST', headers: hdr({ 'Content-Type': 'application/json' }),
@@ -727,21 +1032,27 @@
       });
       if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 180));
       const items = (await r.json()).filter(i => i.name && i.id);
+      const todo = items.filter(i => !downloadedNames.has(i.name));
       let count = 0;
-      for (const it of items) {
-        if (downloadedNames.has(it.name)) continue;
-        try { await downloadOne(it.name); count++; }
+      for (let i = 0; i < todo.length; i++) {
+        const it = todo[i];
+        $('pcBar').firstElementChild.style.width = Math.round((i / Math.max(1, todo.length)) * 100) + '%';
+        $('pcStatus').textContent = `Downloading ${i + 1} of ${todo.length}…`;
+        try { await downloadOne(it.name, it.created_at); count++; }
         catch (e) { log('✗ Could not save ' + it.name + ': ' + e.message); }
       }
-      if (!count) log('No new photos to download.');
+      $('pcBar').firstElementChild.style.width = '100%';
+      if (!count) { if (!quiet) log('No new photos to download.'); $('pcStatus').textContent = 'Up to date — nothing new.'; }
+      else { $('pcStatus').textContent = `Saved ${count} new photo(s).`; log(`✓ Sync done — ${count} new photo(s).`); }
       await ensureRealtime();
-    } catch (e) { log('✗ Sync error: ' + e.message); }
-    finally { syncing = false; }
+    } catch (e) { log('✗ Sync error: ' + e.message); $('pcStatus').textContent = 'Sync error — see the log.'; }
+    finally { syncing = false; setTimeout(() => { if (!syncing) $('pcBar').firstElementChild.style.width = '0%'; }, 1500); }
   }
+  $('btnSync').onclick = () => syncNow(false);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dirHandle && !$('pcView').classList.contains('hide')) syncNow(true); });
 
-  $('btnSync').onclick = syncNow;
-  /* ---------- QR setup: scan + show ---------- */
-  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load QR library (check internet)')); document.head.appendChild(s); });
+  /* ============ QR setup: scan + show ============ */
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load a library from the internet')); document.head.appendChild(s); });
   let jsqrP = null, qrgenP = null;
   const needJsQR = () => window.jsQR ? Promise.resolve() : (jsqrP = jsqrP || loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js').catch(e => { jsqrP = null; throw e; }));
   const needQrGen = () => window.qrcode ? Promise.resolve() : (qrgenP = qrgenP || loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').catch(e => { qrgenP = null; throw e; }));
@@ -776,7 +1087,6 @@
   function handleQr(txt) {
     const o = parseCfg(txt);
     if (!o) {
-      // a normal web link QR: close the scanner and open that page
       const u = String(txt || '').trim();
       if (/^https?:\/\/\S+$/i.test(u)) { $('qrMsg').textContent = 'Opening ' + u; closeScan(); setTimeout(() => { location.href = u; }, 150); return true; }
       $('qrMsg').textContent = 'That QR is not a Photo Transfer setup code or a web link. Try again.'; return false;
@@ -809,6 +1119,7 @@
       await pickDetector(); const bmp = await loadBitmap(f); let t = '';
       try { t = await decodeQr(bmp, bmp.width, bmp.height, 1400); } catch (x) {}
       if (!t && !qr.det) t = await decodeQr(bmp, bmp.width, bmp.height, 700);
+      if (!t && 'BarcodeDetector' in window) { try { const d2 = new BarcodeDetector({ formats: ['qr_code'] }); const r2 = await d2.detect(bmp); if (r2[0]) t = r2[0].rawValue; } catch (x) {} }
       if (!t) { $('qrMsg').textContent = 'No QR code found in that image.'; return; } handleQr(t);
     } catch (x) { $('qrMsg').textContent = 'Could not read image: ' + x.message; }
   };
@@ -818,15 +1129,15 @@
     $('qrShow').classList.remove('hide'); $('qrShowMsg').textContent = 'Generating…';
     try {
       await needQrGen(); const c = cfg(), q = window.qrcode(0, 'L'); q.addData(APP_URL + '#cfg=' + encodeURIComponent(btoa(JSON.stringify({ u: c.url, k: c.key, b: c.bucket })))); q.make();
-      const n = q.getModuleCount(), sc = Math.max(4, Math.floor(720 / (n + 8))), pad = 4 * sc, size = n * sc + pad * 2, cv = $('qrCv'); cv.width = cv.height = size;
+      const n = q.getModuleCount(), sc = Math.max(4, Math.floor(720 / (n + 8))), pad2 = 4 * sc, size = n * sc + pad2 * 2, cv = $('qrCv'); cv.width = cv.height = size;
       const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#000';
-      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad + k * sc, pad + r * sc, sc, sc);
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad2 + k * sc, pad2 + r * sc, sc, sc);
       $('qrShowMsg').textContent = 'Scan this with any phone camera: it opens the app at rohya12345.github.io/cardphoto and loads your settings automatically. It contains your Supabase key, so don’t share a screenshot of it.';
     } catch (e) { $('qrShowMsg').textContent = 'Could not make the QR: ' + e.message; }
   }
   $('btnShowQr').onclick = showQr; $('qrShowClose').onclick = () => $('qrShow').classList.add('hide');
 
-  /* ---------- Photo editor ---------- */
+  /* ============ Photo editor ============ */
   async function loadBitmap(blob) {
     try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
     catch (e) {
@@ -835,11 +1146,11 @@
     }
   }
   const FILTER_OK = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.filter = 'grayscale(1)'; x.fillStyle = '#f00'; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return d[0] === d[1]; } catch (e) { return false; } })();
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const ED = { key: null, src: null, prev: null, rot: 0, flip: false, crop: { x: 0, y: 0, w: 1, h: 1 }, ratio: 'free', b: 100, c: 100, s: 100, bw: false, max: 'orig', q: 98, sh: 0, busy: false, resume: false, zoom: 1, fw: 1, fh: 1 };
+  const WEBP_OK = (() => { try { return document.createElement('canvas').toDataURL('image/webp').indexOf('image/webp') > 4; } catch (e) { return false; } })();
+  const ED = { key: null, src: null, prev: null, rot: 0, flip: false, crop: { x: 0, y: 0, w: 1, h: 1 }, ratio: 'free', b: 100, c: 100, s: 100, bw: false, max: 'orig', q: 98, sh: 0, cl: 0, fmt: 'jpg', busy: false, resume: false, zoom: 1, fw: 1, fh: 1 };
   const tdims = () => ED.rot % 2 ? [ED.src.height, ED.src.width] : [ED.src.width, ED.src.height];
   const cssFilter = () => `brightness(${ED.b}%) contrast(${ED.c}%) saturate(${ED.s}%)` + (ED.bw ? ' grayscale(1)' : '');
-  const neutral = () => ED.b === 100 && ED.c === 100 && ED.s === 100 && !ED.bw && ED.sh === 0;
+  const neutral = () => ED.b === 100 && ED.c === 100 && ED.s === 100 && !ED.bw && ED.sh === 0 && ED.cl === 0;
   function drawT(ctx, img, W, H) {
     ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(ED.rot * Math.PI / 2); if (ED.flip) ctx.scale(-1, 1);
     const odd = ED.rot % 2 === 1, dw = odd ? H : W, dh = odd ? W : H; ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
@@ -868,7 +1179,7 @@
   }
   function updateInfo() {
     if (!ED.src) return; const d = outDims(), e = S[ED.key];
-    $('edInfo').textContent = `Output: ${d.ow} × ${d.oh} px · Original: ${ED.src.width} × ${ED.src.height}` + (e ? `, ${(e.blob.size / 1e6).toFixed(1)} MB` : '');
+    $('edInfo').textContent = `Output: ${d.ow} × ${d.oh} px · original ${ED.src.width} × ${ED.src.height}` + (e ? ` · source file ${nf(e.blob.size)}` : '');
   }
   function setRatio(r) {
     ED.ratio = r; document.querySelectorAll('#edRatios button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
@@ -930,7 +1241,7 @@
   $('edZIn').onclick = () => setEdZoom(ED.zoom + 0.5); $('edZOut').onclick = () => setEdZoom(ED.zoom - 0.5);
   $('edZFit').onclick = () => { setEdZoom(1); stg.scrollLeft = 0; stg.scrollTop = 0; };
   $('edDel').onclick = () => {
-    const k = ED.key; if (!k) return; dropEntry(k); renderAll();
+    const k = ED.key; if (!k) return; dropEntry(k); renderAll(); renderQueue();
     const next = order.find(x => S[x] && S[x].waitingForEdit); if (next) openEditor(next); else closeEditor();
   };
   async function openEditor(key) {
@@ -944,8 +1255,9 @@
   }
   function closeEditor() {
     const key = ED.key, entry = key && S[key];
-    $('editor').classList.add('hide'); ED.src = null; ED.prev = null; ED.key = null;
-    if (entry && entry.waitingForEdit) toast('Not sent yet — tap “Last photo” to edit & send.');
+    $('editor').classList.add('hide'); try { if (ED.src && ED.src.close) ED.src.close(); } catch (e) {}
+    ED.src = null; ED.prev = null; ED.key = null;
+    if (entry && entry.waitingForEdit) toast('Not sent yet — tap “Last photo” (or ☰ Queue) to edit & send.');
     if (ED.resume && !$('phoneView').classList.contains('hide') && !modalOpen()) startCam(); ED.resume = false;
   }
   $('slotLast').onclick = () => { if (S[lastKey]) openEditor(lastKey); else toast('Take a photo first.'); };
@@ -963,10 +1275,46 @@
   $('edFlip').onclick = () => { ED.flip = !ED.flip; drawPreview(); };
   $('edResetCrop').onclick = () => { ED.ratio = 'free'; resetCrop(); };
   const sl = (id, vid, key) => $(id).oninput = e => { ED[key] = Number(e.target.value); $(vid).textContent = e.target.value; $('edCv').style.filter = cssFilter(); };
-  sl('edSh', 'edShv', 'sh'); sl('edB', 'edBv', 'b'); sl('edC', 'edCv2', 'c'); sl('edS', 'edSv', 's'); sl('edQ', 'edQv', 'q');
+  sl('edSh', 'edShv', 'sh'); sl('edCl', 'edClv', 'cl'); sl('edB', 'edBv', 'b'); sl('edC', 'edCv2', 'c'); sl('edS', 'edSv', 's'); sl('edQ', 'edQv', 'q');
   $('edBW').onchange = e => { ED.bw = e.target.checked; $('edCv').style.filter = cssFilter(); };
-  $('edResetAdj').onclick = () => { ED.b = ED.c = ED.s = 100; ED.bw = false; ED.sh = 0; $('edSh').value = 0; $('edShv').textContent = '0'; $('edB').value = $('edC').value = $('edS').value = 100; $('edBv').textContent = $('edCv2').textContent = $('edSv').textContent = '100'; $('edBW').checked = false; $('edCv').style.filter = cssFilter(); };
+  function setAdj(b, c, s, bw) {
+    ED.b = b; ED.c = c; ED.s = s; ED.bw = !!bw;
+    $('edB').value = b; $('edBv').textContent = b; $('edC').value = c; $('edCv2').textContent = c; $('edS').value = s; $('edSv').textContent = s; $('edBW').checked = !!bw;
+    $('edCv').style.filter = cssFilter();
+  }
+  $('edResetAdj').onclick = () => { setAdj(100, 100, 100, false); ED.sh = 0; ED.cl = 0; $('edSh').value = 0; $('edShv').textContent = '0'; $('edCl').value = 0; $('edClv').textContent = '0'; $('edAutoNote').textContent = ''; };
+  /* Auto enhance: gentle average-based correction computed on a small copy of the cropped area */
+  $('edAuto').onclick = () => {
+    if (!ED.src) return;
+    const d = outDims(), k = Math.min(1, 240 / Math.max(d.ow, d.oh));
+    const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(d.ow * k)); c.height = Math.max(2, Math.round(d.oh * k));
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(ED.src, d.cx, d.cy, d.cw, d.ch, 0, 0, c.width, c.height);
+    const im = x.getImageData(0, 0, c.width, c.height), px = im.data;
+    let sum = 0, n = 0, lo = 255, hi = 0;
+    for (let i = 0; i < px.length; i += 4) { const l = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; sum += l; n++; if (l < lo) lo = l; if (l > hi) hi = l; }
+    const mean = sum / Math.max(1, n);
+    let b = 100, cc = 100;
+    if (mean < 110) b = Math.round(clamp(100 + (110 - mean) * 0.45, 100, 150));
+    else if (mean > 150) b = Math.round(clamp(100 - (mean - 150) * 0.4, 60, 100));
+    if (hi - lo < 170) cc = Math.round(clamp(100 + (170 - (hi - lo)) * 0.25, 100, 140));
+    setAdj(b, cc, 108, false);
+    ED.sh = 20; $('edSh').value = 20; $('edShv').textContent = '20';
+    ED.cl = 15; $('edCl').value = 15; $('edClv').textContent = '15';
+    $('edAutoNote').textContent = `Auto: brightness ${b}, contrast ${cc}, saturation 108, sharpen 20, clarity 15 (measured mean light level ${Math.round(mean)}). Undo with Reset.`;
+  };
+  $('edAutoGold').onclick = () => {
+    if (!ED.src) return;
+    setAdj(98, 112, 116, false);
+    ED.sh = 30; $('edSh').value = 30; $('edShv').textContent = '30';
+    ED.cl = 22; $('edCl').value = 22; $('edClv').textContent = '22';
+    $('edAutoNote').textContent = 'Gold look: slightly darker exposure so highlights hold, more contrast and saturation, crisper sharpening and local contrast. Tune each slider to taste.';
+  };
   document.querySelectorAll('#edMax button').forEach(b => b.onclick = () => { ED.max = b.dataset.m === 'orig' ? 'orig' : Number(b.dataset.m); document.querySelectorAll('#edMax button').forEach(x => x.classList.toggle('on', x === b)); updateInfo(); });
+  document.querySelectorAll('#edFmt button').forEach(b => b.onclick = () => {
+    if (b.dataset.f === 'webp' && !WEBP_OK) { toast('This browser cannot write WebP — JPEG will be used.'); return; }
+    ED.fmt = b.dataset.f; document.querySelectorAll('#edFmt button').forEach(x => x.classList.toggle('on', x === b));
+  });
   function pixelFilter(cv) {
     const x = cv.getContext('2d'), im = x.getImageData(0, 0, cv.width, cv.height), d = im.data, b = ED.b / 100, c = ED.c / 100, s = ED.s / 100;
     for (let i = 0; i < d.length; i += 4) {
@@ -975,19 +1323,17 @@
     }
     x.putImageData(im, 0, 0);
   }
-  function sharpen(cv, amt) {
-    const w = cv.width, h = cv.height, x = cv.getContext('2d'), im = x.getImageData(0, 0, w, h), src = im.data, out = new Uint8ClampedArray(src), a = amt / 100 * 0.9, c = 1 + 4 * a, w4 = w * 4;
-    for (let y = 1; y < h - 1; y++) { let p = (y * w + 1) * 4; for (let xx = 1; xx < w - 1; xx++, p += 4) { for (let k = 0; k < 3; k++) { const i = p + k; out[i] = c * src[i] - a * (src[i - 4] + src[i + 4] + src[i - w4] + src[i + w4]); } } }
-    im.data.set(out); x.putImageData(im, 0, 0);
-  }
-  function exportEdit() {
+  async function exportEdit() {
     const d = outDims(), cv = document.createElement('canvas'); cv.width = d.ow; cv.height = d.oh; const x = cv.getContext('2d');
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     if (FILTER_OK && !neutral()) x.filter = cssFilter();
     x.save(); x.translate(-d.cx * d.sc, -d.cy * d.sc); drawT(x, ED.src, d.tw * d.sc, d.th * d.sc); x.restore();
+    x.filter = 'none';
     if (!FILTER_OK && !neutral()) pixelFilter(cv);
+    if (ED.cl > 0) clarity(cv, ED.cl);
     if (ED.sh > 0) sharpen(cv, ED.sh);
-    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', ED.q / 100));
+    const mime = ED.fmt === 'webp' && WEBP_OK ? 'image/webp' : 'image/jpeg';
+    return encode(cv, ED.fmt === 'webp' ? Math.max(60, ED.q - 5) : ED.q, mime);
   }
   function dropEntry(k) {
     const e = S[k]; if (!e) return; try { URL.revokeObjectURL(e.thumb); } catch (x) {} delete S[k]; dbDel(k);
@@ -995,28 +1341,38 @@
   }
   $('edSend').onclick = async () => {
     if (ED.busy || !ED.src) return; if (!hasCfg()) { toast('Enter Supabase settings first.'); return; }
-    ED.busy = true; $('edSend').textContent = '…';
+    ED.busy = true; const btn = $('edSend'), label = btn.textContent; btn.textContent = 'Encoding…';
     try {
-      const orig = S[ED.key], name = newName().replace('.jpg', '_edit.jpg');
-      // nothing changed -> send the original bytes as-is (no re-encode, no quality loss)
-      const untouched = ED.rot === 0 && !ED.flip && neutral() && ED.max === 'orig' && ED.crop.x <= 0.001 && ED.crop.y <= 0.001 && ED.crop.w >= 0.999 && ED.crop.h >= 0.999;
+      const orig = S[ED.key];
+      const ext = ED.fmt === 'webp' && WEBP_OK ? '.webp' : '.jpg';
+      const name = newName().replace('.jpg', '_edit' + ext);
+      const untouched = ED.rot === 0 && !ED.flip && neutral() && ED.max === 'orig' && (!(ED.fmt === 'webp' && WEBP_OK)) && ED.q >= 98 &&
+        ED.crop.x <= 0.001 && ED.crop.y <= 0.001 && ED.crop.w >= 0.999 && ED.crop.h >= 0.999;
       const blob = (untouched && orig) ? orig.blob : await exportEdit();
       if ($('edDl').checked) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-      const replaced = orig && (orig.st === 'queued' || orig.st === 'fail') && (orig.waitingForEdit || orig.st === 'queued' || orig.st === 'fail'); if (replaced) dropEntry(ED.key);
-      onCapture(blob, name); const next = order.find(x => S[x] && S[x].waitingForEdit && x !== name); if (next) openEditor(next); else closeEditor(); toast(replaced ? 'Edited photo replaces the unsent original.' : 'Edited photo queued to send.');
+      const replaced = orig && (orig.waitingForEdit || orig.st === 'queued' || orig.st === 'fail') && !orig.reduced;
+      if (replaced) dropEntry(ED.key);
+      onCapture(blob, name, false, null);
+      const next = order.find(x => S[x] && S[x].waitingForEdit && x !== name); if (next) openEditor(next); else closeEditor();
+      toast(replaced ? 'Edited photo replaces the unsent original (' + nf(blob.size) + ').' : 'Edited photo queued to send (' + nf(blob.size) + ').');
     } catch (e) { toast('Could not export: ' + e.message); }
-    ED.busy = false; $('edSend').textContent = 'Send ➤';
+    ED.busy = false; btn.textContent = label;
   };
+
+  /* ============ start ============ */
   async function init() {
     if (location.hash.startsWith('#cfg=')) { const o = parseCfg(location.href); if (o) applyCfg(o); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-    renderChips(); renderGold(); layoutCam(); refreshBar(); if (!hasCfg()) sheet.classList.remove('hide');
+    renderChips(); renderGold(); layoutCam(); refreshBar();
+    if (!hasCfg()) sheet.classList.remove('hide');
     const old = await dbAll(), DAY = 24 * 3600 * 1000;
-    for (const r of old) { if (Date.now() - r.ts > DAY) dbDel(r.id); else onCapture(r.blob, r.id, false, !!r.held); }
+    for (const r of old) { if (Date.now() - r.ts > DAY) dbDel(r.id); else onCapture(r.blob, r.id, !!r.held); }
+    renderAll();
     if (camWanted) startCam();
     restoreFolder();
   }
   init();
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
