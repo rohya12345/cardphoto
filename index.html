@@ -192,6 +192,7 @@
       <label class="chk"><input type="checkbox" id="delAfter" checked> Delete from Supabase after saving</label>
       <label class="chk"><input type="checkbox" id="subDate"> Save into a dated sub-folder (2026-12-20)</label>
       <label class="chk"><input type="checkbox" id="skipExist" checked> Skip names that already exist in the folder</label>
+      <label class="chk"><input type="checkbox" id="toJpg" checked> Always save as real JPG (convert WebP / PNG / HEIC)</label>
       <div class="sec">File naming</div>
       <div class="chips tight" id="nameMode">
         <button data-n="hq" class="on">Keep original name</button><button data-n="seq">Number 0001.jpg</button><button data-n="time">Date &amp; time</button>
@@ -913,6 +914,8 @@
   $('subDate').onchange = e => localStorage.setItem('pt_subdate', e.target.checked ? '1' : '0');
   $('skipExist').checked = localStorage.getItem('pt_skipexist') !== '0';
   $('skipExist').onchange = e => localStorage.setItem('pt_skipexist', e.target.checked ? '1' : '0');
+  $('toJpg').checked = localStorage.getItem('pt_tojpg') !== '0';
+  $('toJpg').onchange = e => localStorage.setItem('pt_tojpg', e.target.checked ? '1' : '0');
   $('delAfter').checked = localStorage.getItem('pt_delafter') !== '0';
   $('delAfter').onchange = e => localStorage.setItem('pt_delafter', e.target.checked ? '1' : '0');
 
@@ -920,12 +923,29 @@
     if (!$('subDate').checked) return Promise.resolve(dirHandle);
     return dirHandle.getDirectoryHandle(dateStr, { create: true });
   }
-  function fileFor(name, created) {
+  function fileFor(name, created, ext) {
+    ext = ext || 'jpg';
     const base = name.split('/').pop();
-    if (nameMode2 === 'hq') return base;
+    if (nameMode2 === 'hq') return base.replace(/\.[A-Za-z0-9]+$/, '') + '.' + ext;
     const d = created ? new Date(created) : new Date();
-    if (nameMode2 === 'time') return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
-    const n = Number(localStorage.getItem('pt_seq') || 0) + 1; return String(n).padStart(4, '0') + '.jpg';
+    if (nameMode2 === 'time') return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+    const n = Number(localStorage.getItem('pt_seq') || 0) + 1; return String(n).padStart(4, '0') + '.' + ext;
+  }
+  async function sniffExt(blob) {
+    const b = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
+    const t = String.fromCharCode(...b.slice(4, 12));
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'jpg';
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'png';
+    if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'webp';
+    if (/^ftyp(heic|heix|hevc|mif1|msf1|avif)/.test(t)) return t.indexOf('avif') > 0 ? 'avif' : 'heic';
+    return 'bin';
+  }
+  async function toJpegBlob(blob) {
+    const bmp = await loadBitmap(blob), w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0);
+    if (bmp.close) { try { bmp.close(); } catch (e) {} }
+    return encode(cv, 97, 'image/jpeg');
   }
   async function exists(dir, fname) { try { await dir.getFileHandle(fname); return true; } catch (e) { return false; } }
 
@@ -998,10 +1018,17 @@
     try {
       const g = await fetch(`${c.url}/storage/v1/object/authenticated/${c.bucket}/${encodeURIComponent(name).replace(/%2F/g, '/')}`, { headers: hdr() });
       if (!g.ok) throw new Error('HTTP ' + g.status + ' ' + (await g.text()).slice(0, 180));
-      const blob = await g.blob();
+      let blob = await g.blob();
+      let ext = await sniffExt(blob);
+      if (ext !== 'jpg') {
+        if ($('toJpg').checked) {
+          try { blob = await toJpegBlob(blob); log('↻ Converted ' + name + ' (' + ext + ') to JPG'); ext = 'jpg'; }
+          catch (e) { log('! Could not convert ' + name + ' (' + ext + ') to JPG: ' + e.message + ' — saving as .' + ext); }
+        } else log('! ' + name + ' is really a ' + ext + ' file, not JPG.');
+      }
       const d = created ? new Date(created) : new Date();
       const dir = await targetDir(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
-      let fname = fileFor(name, created);
+      let fname = fileFor(name, created, ext);
       if ($('skipExist').checked && await exists(dir, fname)) { log('↷ Skipped ' + fname + ' (already on the PC)'); downloadedNames.add(name); if ($('delAfter').checked) await delObj(name); return; }
       const fh = await dir.getFileHandle(fname, { create: true });
       const w = await fh.createWritable(); await w.write(blob); await w.close();
