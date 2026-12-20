@@ -241,6 +241,7 @@
     <div class="sec">Image quality</div>
     <div class="qrow"><span class="lbl">JPEG quality</span><input type="range" id="capQ" min="60" max="100" step="1" value="98"><span class="v" id="capQv">98</span></div>
     <div class="qrow"><span class="lbl">Sharpen after resize</span><input type="range" id="capSh" min="0" max="100" step="5" value="0"><span class="v" id="capShv">0</span></div>
+    <label class="chk"><input type="checkbox" id="capPica" checked> Photo enhancer library (Pica, Lanczos) — sharpest resizing, needs internet once</label>
     <label class="chk"><input type="checkbox" id="capHQ" checked> High-quality (progressive) downscaling — slower, cleaner edges</label>
     <div class="muted" style="margin-top:6px" id="qNote">Maximum sends the camera’s own full-resolution JPEG untouched whenever there is nothing to crop or zoom (no re-compression at all — the best possible quality). Crop, zoom or Reduced re-encodes with the quality above.</div>
 
@@ -379,6 +380,7 @@
   let capQ = clamp(nls('pt_capq', 98), 60, 100);
   let capSh = clamp(nls('pt_capsh', 0), 0, 100);
   let hqScale = localStorage.getItem('pt_caphq') !== '0';
+  let picaOn = localStorage.getItem('pt_pica') !== '0';
   let afterMode = localStorage.getItem('pt_after') || 'edit';
   let burstN = nls('pt_burst', 3);
   let gridOn = localStorage.getItem('pt_grid') === '1';
@@ -419,7 +421,7 @@
     $('reSizeChips').classList.toggle('hide', sizeMode !== 'reduced');
     $('capQ').value = capQ; $('capQv').textContent = capQ;
     $('capSh').value = capSh; $('capShv').textContent = capSh;
-    $('capHQ').checked = hqScale;
+    $('capHQ').checked = hqScale; $('capPica').checked = picaOn;
     $('gridChk').checked = gridOn; $('levelChk').checked = levelOn;
     $('retrySl').value = retries; $('retryV').textContent = retries;
     $('toSl').value = timeoutS; $('toV').textContent = timeoutS;
@@ -434,6 +436,7 @@
   document.querySelectorAll('#concChips button').forEach(b => b.onclick = () => { conc = Number(b.dataset.c); localStorage.setItem('pt_conc', String(conc)); renderChips(); pump(); });
   $('capQ').oninput = e => { capQ = Number(e.target.value); localStorage.setItem('pt_capq', String(capQ)); $('capQv').textContent = capQ; };
   $('capSh').oninput = e => { capSh = Number(e.target.value); localStorage.setItem('pt_capsh', String(capSh)); $('capShv').textContent = capSh; };
+  $('capPica').onchange = e => { picaOn = e.target.checked; localStorage.setItem('pt_pica', picaOn ? '1' : '0'); if (picaOn) needPica().then(() => toast('Enhancer library ready ✓'), () => toast('Could not load the enhancer library (offline?) — built-in resizing will be used.')); };
   $('capHQ').onchange = e => { hqScale = e.target.checked; localStorage.setItem('pt_caphq', hqScale ? '1' : '0'); };
   $('retrySl').oninput = e => { retries = Number(e.target.value); localStorage.setItem('pt_retries', String(retries)); $('retryV').textContent = retries; };
   $('toSl').oninput = e => { timeoutS = Number(e.target.value); localStorage.setItem('pt_timeout', String(timeoutS)); $('toV').textContent = timeoutS; };
@@ -481,6 +484,25 @@
     const x = out.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(cur, cx, cy, cw, ch, 0, 0, dw, dh);
     return out;
+  }
+  /* ---- Pica enhancer library (Lanczos3 resampling; lazy-loaded, falls back silently) ---- */
+  let picaInst = null, picaP = null;
+  const needPica = () => window.pica ? Promise.resolve() : (picaP = picaP || loadScript('https://cdn.jsdelivr.net/npm/pica@9.0.1/dist/pica.min.js').catch(e => { picaP = null; throw e; }));
+  async function picaResize(srcCv, dw, dh) {
+    await needPica(); picaInst = picaInst || window.pica();
+    const out = document.createElement('canvas'); out.width = dw; out.height = dh;
+    await picaInst.resize(srcCv, out, { quality: 3, unsharpAmount: 0 });
+    return out;
+  }
+  async function drawToQ(img, sx, sy, sw, sh, dw, dh, hq) {
+    if (picaOn && dw > 0 && dh > 0 && (dw < sw * 0.98 || dh < sh * 0.98)) {
+      try {
+        const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+        c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        return await picaResize(c, dw, dh);
+      } catch (e) { /* fall through to built-in resize */ }
+    }
+    return drawTo(img, sx, sy, sw, sh, dw, dh, hq);
   }
   function drawTo(img, sx, sy, sw, sh, dw, dh, hq) {
     if (hq && (dw < sw * 0.98 || dh < sh * 0.98) && dw > 0 && dh > 0) { try { return hqResize(img, sx, sy, sw, sh, dw, dh); } catch (e) {} }
@@ -730,7 +752,7 @@
       }
       const cap = sizeMode === 'actual' ? 0 : reSize, sc = cap ? Math.min(1, cap / Math.max(sw, sh)) : 1;
       const dw = Math.max(1, Math.round(sw * sc)), dh = Math.max(1, Math.round(sh * sc));
-      const cv = drawTo(img, sx, sy, sw, sh, dw, dh, hqScale);
+      const cv = await drawToQ(img, sx, sy, sw, sh, dw, dh, hqScale);
       if (src && src.close) { try { src.close(); } catch (e) {} }
       if (capSh > 0) sharpen(cv, capSh);
       encodeShot(cv).then(blob => { if (blob) onCapture(blob, undefined, null, 'camera'); else toast('Could not capture.'); }, e => toast('Could not encode: ' + e.message));
@@ -757,14 +779,14 @@
     if (sizeMode === 'actual' && file.type === 'image/jpeg' && capSh === 0 && capQ >= 98 && c.sx <= 1 && c.sy <= 1 && Math.abs(c.sw - w0) <= 2 && Math.abs(c.sh - h0) <= 2) { if (bmp.close) { try { bmp.close(); } catch (e) {} } return file; }
     const sc = sizeMode === 'actual' ? 1 : Math.min(1, reSize / Math.max(c.sw, c.sh));
     const dw = Math.max(1, Math.round(c.sw * sc)), dh = Math.max(1, Math.round(c.sh * sc));
-    const cv = drawTo(bmp, c.sx, c.sy, c.sw, c.sh, dw, dh, hqScale);
+    const cv = await drawToQ(bmp, c.sx, c.sy, c.sw, c.sh, dw, dh, hqScale);
     if (bmp.close) { try { bmp.close(); } catch (e) {} }
     if (capSh > 0) sharpen(cv, capSh);
     return encodeShot(cv);
   }
   async function reduceBlob(blob) {
     const bmp = await loadBitmap(blob), sc = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
-    const cv = drawTo(bmp, 0, 0, bmp.width, bmp.height, Math.max(1, Math.round(bmp.width * sc)), Math.max(1, Math.round(bmp.height * sc)), true);
+    const cv = await drawToQ(bmp, 0, 0, bmp.width, bmp.height, Math.max(1, Math.round(bmp.width * sc)), Math.max(1, Math.round(bmp.height * sc)), true);
     if (bmp.close) { try { bmp.close(); } catch (e) {} }
     return encode(cv, 90, 'image/jpeg');
   }
@@ -1351,12 +1373,18 @@
     x.putImageData(im, 0, 0);
   }
   async function exportEdit() {
-    const d = outDims(), cv = document.createElement('canvas'); cv.width = d.ow; cv.height = d.oh; const x = cv.getContext('2d');
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    if (FILTER_OK && !neutral()) x.filter = cssFilter();
-    x.save(); x.translate(-d.cx * d.sc, -d.cy * d.sc); drawT(x, ED.src, d.tw * d.sc, d.th * d.sc); x.restore();
-    x.filter = 'none';
-    if (!FILTER_OK && !neutral()) pixelFilter(cv);
+    const d = outDims(); let cv = null;
+    const paint = (c, scale) => {
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      if (FILTER_OK && !neutral()) x.filter = cssFilter();
+      x.save(); x.translate(-d.cx * scale, -d.cy * scale); drawT(x, ED.src, d.tw * scale, d.th * scale); x.restore();
+      x.filter = 'none'; if (!FILTER_OK && !neutral()) pixelFilter(c);
+    };
+    if (picaOn && d.sc < 0.98) {
+      try { const full = document.createElement('canvas'); full.width = d.cw; full.height = d.ch; paint(full, 1); cv = await picaResize(full, d.ow, d.oh); }
+      catch (e) { cv = null; }
+    }
+    if (!cv) { cv = document.createElement('canvas'); cv.width = d.ow; cv.height = d.oh; paint(cv, d.sc); }
     if (ED.cl > 0) clarity(cv, ED.cl);
     if (ED.sh > 0) sharpen(cv, ED.sh);
     const mime = ED.fmt === 'webp' && WEBP_OK ? 'image/webp' : 'image/jpeg';
@@ -1394,6 +1422,7 @@
     const old = await dbAll(), DAY = 24 * 3600 * 1000;
     for (const r of old) { if (Date.now() - r.ts > DAY) dbDel(r.id); else onCapture(r.blob, r.id, !!r.held); }
     renderAll();
+    if (picaOn) needPica().catch(() => {});
     if (camWanted) startCam();
     restoreFolder();
   }
